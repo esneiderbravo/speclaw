@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) |
 | Build | `npm run build` | pass (exit 0) |
-| Unit tests | `npm run pretest && node --test dist-test/test/unit/bench-agents.test.js` | pass — 6/6 |
+| Unit tests | `npm run pretest && node --test dist-test/test/unit/bench-agents.test.js` | pass — 7/7 |
 | Bench self-check | `node scripts/bench/cortex-flow.mjs --dry-run --control` | pass (exit 0, "Dry-run self-check passed") |
 | Baseline self-check | `node scripts/bench/cortex-flow.mjs --dry-run --scenario review --runs 1 --baseline main` | pass (exit 0; runs alternate `[main]` / `[this build]`) |
 
@@ -19,7 +19,18 @@ The full suite runs at the stop and in CI.
 - `test/unit/bench-agents.test.ts` (new): listing parsers on outputs captured from each CLI
   (pending/needs-approval count as listed; Codex table row; Copilot workspace section only),
   preset init ids, and the defect detector (no defect from two neighbouring findings; plain
-  continuation paragraphs still count).
+  continuation paragraphs still count; a heading alone is never evidence, a heading with body text
+  under it is one finding).
+
+## Rework 1 (review FAIL)
+
+- The `bench` spec said the baseline is built "in a throwaway git worktree"; the code extracts it
+  with `git archive` on purpose. The requirement (and the proposal) now say so.
+- Also fixed: `--version` runs in the sandbox env; `XDG_CONFIG_HOME` points into the sandbox; a
+  failed baseline build removes its temp dir (verified: `--baseline no-such-ref` exits 1 and leaves
+  no `speclaw-baseline-*` dir); the orphaned DETECT comment moved with the detector.
+- Re-run: `check`/`build` exit 0, unit 7/7, both dry runs exit 0, discovery unchanged (Claude,
+  Cursor listed; Copilot needs-trust; Codex missing).
 
 ## Detector fix — before / after
 
@@ -48,8 +59,9 @@ Copilot **needs-trust**, Codex **missing** (exit 1) — recorded in `docs/benchm
 | Cursor | 37.2 s | 6 | FAIL | yes / yes / yes | no |
 | Copilot | 73.7 s | 2 | FAIL | yes / yes / yes | no |
 
-Isolation: every fixture and sandbox home is under `os.tmpdir()`; the probe sets `HOME` /
-`CODEX_HOME` to an empty temp dir for every agent call, so the user's agent configs were neither
+Isolation: every fixture and sandbox home is under `os.tmpdir()`; the probe sets `HOME`,
+`CODEX_HOME` and `XDG_CONFIG_HOME` to an empty temp dir for every agent call (listing, trust and
+`--version`), so the user's agent configs were neither
 read nor written; the baseline is `git archive`-extracted, leaving the checkout's worktrees alone.
 
 ## Spec-scenario coverage

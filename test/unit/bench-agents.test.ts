@@ -102,3 +102,9 @@ test("a finding may run on into a plain continuation paragraph", () => {
   const review = "- design.md:1 — still the scaffold text.\n\n  Every task is checked anyway.";
   assert.match(detectDefects(review, ["stub"]).stub ?? "", /scaffold/);
 });
+
+test("body text right under a heading is a finding; the heading alone is not", () => {
+  const review = "## design.md:3\nStill the scaffold placeholder.";
+  assert.match(detectDefects(review, ["stub"]).stub ?? "", /^## design\.md:3\nStill the scaffold/);
+  assert.equal(detectDefects("## design.md placeholder", ["stub"]).stub, null);
+});

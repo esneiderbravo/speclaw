@@ -479,10 +479,6 @@ function lawbookState(dir) {
 const verdictOf = (text) =>
   /\bFAIL\b/.test(text) ? "FAIL" : /\bPASS\b/.test(text) ? "PASS" : "none";
 
-/**
- * Per planted defect, the patterns a finding must match — all of them, inside
- * one paragraph or list item (or it and the next) — to count as caught.
- */
 /** Every review.md the probe left, plus the agent's final message. */
 function reviewText(dir, result) {
   const texts = [];
@@ -928,16 +924,21 @@ function selfCheck(bench, results, opts) {
  */
 function buildBaseline(ref, log) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "speclaw-baseline-"));
-  const tar = path.join(dir, "src.tar");
-  log(`baseline: extracting ${ref}`);
-  must("git", ["archive", "--format=tar", "-o", tar, ref], { cwd: REPO });
-  must("tar", ["-xf", tar, "-C", dir]);
-  fs.rmSync(tar);
-  log(`baseline: npm ci && npm run build in ${dir}`);
-  const env = { ...process.env, npm_config_update_notifier: "false" };
-  must("npm", ["ci", "--no-audit", "--no-fund", "--silent"], { cwd: dir, env });
-  must("npm", ["run", "build", "--silent"], { cwd: dir, env });
-  return { dir, dist: path.join(dir, "dist") };
+  try {
+    const tar = path.join(dir, "src.tar");
+    log(`baseline: extracting ${ref}`);
+    must("git", ["archive", "--format=tar", "-o", tar, ref], { cwd: REPO });
+    must("tar", ["-xf", tar, "-C", dir]);
+    fs.rmSync(tar);
+    log(`baseline: npm ci && npm run build in ${dir}`);
+    const env = { ...process.env, npm_config_update_notifier: "false" };
+    must("npm", ["ci", "--no-audit", "--no-fund", "--silent"], { cwd: dir, env });
+    must("npm", ["run", "build", "--silent"], { cwd: dir, env });
+    return { dir, dist: path.join(dir, "dist") };
+  } catch (e) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw e;
+  }
 }
 
 // ---------------------------------------------------------------- main
@@ -1031,16 +1032,17 @@ function main() {
   if (process.argv[2] === "--fake-agent") return fakeAgent();
   const opts = parseArgs(process.argv.slice(2));
   const log = (msg) => process.stderr.write(`[cortex-flow] ${msg}\n`);
-  const baseline = opts.baseline ? buildBaseline(opts.baseline, log) : null;
-  const benches = [
-    ...(baseline ? [makeBench(opts, baseline.dist, opts.baseline)] : []),
-    makeBench(opts, opts.speclawDist, "this build"),
-  ];
-  const all = benches.map((bench) => {
-    fs.mkdirSync(path.join(bench.root, "raw"));
-    return newResults(bench, opts);
-  });
+  let baseline = null;
+  const benches = [];
+  const all = [];
   try {
+    baseline = opts.baseline ? buildBaseline(opts.baseline, log) : null;
+    if (baseline) benches.push(makeBench(opts, baseline.dist, opts.baseline));
+    benches.push(makeBench(opts, opts.speclawDist, "this build"));
+    for (const bench of benches) {
+      fs.mkdirSync(path.join(bench.root, "raw"));
+      all.push(newResults(bench, opts));
+    }
     // Alternate builds per run so a slow spell at the provider hits both.
     for (let i = 1; i <= opts.runs; i++) {
       benches.forEach((bench, b) => iteration(bench, opts, all[b], i, log));

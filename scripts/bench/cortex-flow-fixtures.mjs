@@ -309,6 +309,10 @@ export function writeReviewChange(dir, defects) {
   }
 }
 
+/**
+ * Per planted defect, the patterns a finding must match — all of them, inside
+ * one paragraph or list item (or it and the next) — to count as caught.
+ */
 export const DETECT = {
   stub: [
     /design\.md|design (doc|artifact)/i,
@@ -343,8 +347,10 @@ export function detectDefects(text, defects) {
   for (const d of defects) {
     out[d] = null;
     for (let i = 0; i < chunks.length && !out[d]; i++) {
+      // A heading alone is never evidence; a heading with body text under it is
+      // one finding, the heading naming its subject.
       const c = chunks[i];
-      if (/^#+\s/.test(c)) continue;
+      if (/^#+\s[^\n]*$/.test(c)) continue;
       const next = chunks[i + 1];
       const finding = next && !isItem(next) ? `${c}\n${next}` : c;
       if (DETECT[d].every((re) => re.test(finding))) out[d] = finding.slice(0, 240);

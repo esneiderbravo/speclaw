@@ -152,7 +152,12 @@ function probe(id, root, base) {
   const real = fs.realpathSync(dir);
   const home = fs.mkdtempSync(path.join(root, `home-${id}-`));
   fs.mkdirSync(path.join(home, ".codex"));
-  const sandbox = childEnv({ HOME: home, CODEX_HOME: path.join(home, ".codex") });
+  // XDG_CONFIG_HOME too: some CLIs (Copilot) read it before HOME.
+  const sandbox = childEnv({
+    HOME: home,
+    CODEX_HOME: path.join(home, ".codex"),
+    XDG_CONFIG_HOME: path.join(home, ".config"),
+  });
   const speclaw = path.join(real, "node_modules", ".bin", "speclaw");
   must(speclaw, ["init", "--yes", "--agents", preset.initId, "--no-index"], {
     cwd: real,
@@ -169,7 +174,7 @@ function probe(id, root, base) {
   const result = {
     id,
     label: preset.label,
-    version: cliVersion(bin),
+    version: cliVersion(bin, sandbox),
     initId: preset.initId,
     configs: wiredConfigs(real),
   };

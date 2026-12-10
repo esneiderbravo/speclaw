@@ -22,7 +22,7 @@
    `no-cli`. Exits non-zero when an installed agent is `missing`. Seconds, no tokens.
 3. `cortex-flow.mjs --agent <id>` uses the preset (the `BENCH_AGENT_*` env overrides stay), and
    records Compass calls from the fixture's `.speclaw/compass-calls.jsonl` — the same for any agent.
-4. `cortex-flow.mjs --baseline <git-ref>` builds the ref in a throwaway worktree and runs every
+4. `cortex-flow.mjs --baseline <git-ref>` extracts the ref with `git archive` into a throwaway dir, builds it, and runs every
    mode against both builds, printing the two side by side.
 5. Fix the review probe's defect detector, found on the first real cross-agent run: it matched a
    defect across two neighbouring findings but kept only the first as the excerpt, so a heading or

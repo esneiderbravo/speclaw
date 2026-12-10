@@ -175,8 +175,9 @@ export function parseListing(id, output) {
  * The installed CLI's version line, or null.
  *
  * @param {string} bin - Absolute path of the CLI.
+ * @param {NodeJS.ProcessEnv} [env] - Its environment (a sandboxed home, say).
  */
-export function cliVersion(bin) {
-  const r = spawnSync(bin, ["--version"], { encoding: "utf8", timeout: 30_000 });
+export function cliVersion(bin, env = process.env) {
+  const r = spawnSync(bin, ["--version"], { encoding: "utf8", timeout: 30_000, env });
   return (r.stdout || r.stderr || "").trim().split("\n")[0] || null;
 }

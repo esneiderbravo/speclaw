@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "change": "bench-harness",
+  "stage": "implementing",
+  "level": 2,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "FAIL",
+    "test": null
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-10T21:46:19.130Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: existing cortex-flow bench, native MCP listings of 4 CLIs, sandboxed HOME"
+    },
+    {
+      "at": "2026-12-10T21:46:19.456Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; discovery probe, presets, baseline, detector fix; gates green"
+    },
+    {
+      "at": "2026-12-10T21:46:19.785Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; discovery probe, presets, baseline, detector fix; gates green"
+    },
+    {
+      "at": "2026-12-10T21:46:20.095Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; discovery probe, presets, baseline, detector fix; gates green"
+    },
+    {
+      "at": "2026-12-10T21:47:53.629Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: spec says worktree, code uses git archive; plus sandbox gaps"
+    }
+  ]
+}

@@ -44,7 +44,7 @@ WHEN `cortex-flow.mjs` runs with `--agent <id>`, the system SHALL use that agent
 
 ### Requirement: Main versus branch in one run
 
-WHEN `cortex-flow.mjs` runs with `--baseline <ref>`, the system SHALL build that ref in a throwaway git worktree, run each mode against both builds in alternating order, and report both medians and their ratio.
+WHEN `cortex-flow.mjs` runs with `--baseline <ref>`, the system SHALL extract that ref with `git archive` into a throwaway directory, build it there without touching the checkout's worktrees or refs, run each mode against both builds in alternating order, and report both medians and their ratio.
 
 #### Scenario: A performance report for a change
 - Given `--baseline main --runs 3`
