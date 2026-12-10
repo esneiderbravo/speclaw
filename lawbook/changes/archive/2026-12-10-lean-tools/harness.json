@@ -1,7 +1,7 @@
 {
   "version": 1,
   "change": "lean-tools",
-  "stage": "archiving",
+  "stage": "done",
   "level": 3,
   "iteration": 1,
   "maxRework": 3,
@@ -66,6 +66,13 @@
       "to": "archiving",
       "op": "advance",
       "note": "tests observed 2026-12-10: contract/surface/hooks 58/58 + 26/26 (api.md), ship.test 48/48; check and build exit 0"
+    },
+    {
+      "at": "2026-12-10T19:58:11.674Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }

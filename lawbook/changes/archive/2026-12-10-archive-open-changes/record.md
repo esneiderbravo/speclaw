@@ -1,7 +1,7 @@
 # archive-open-changes
 
-**Level:** 1 (proposed: 1, confirmed by: measured)
-**Why:** 2 file(s), 2 module(s), 30 affected test(s), 80 blast node(s), no public API, no global file, hotspot=1.00 → score 15 → level 1 (cuts 5/16/25)
+**Level:** 2 (proposed: 2, confirmed by: measured)
+**Why:** 3 file(s), 3 module(s), 30 affected test(s), 80 blast node(s), no public API, no global file, hotspot=1.00 → score 17 → level 2 (cuts 5/16/25)
 
 ## What changes
 
@@ -28,4 +28,6 @@ two changes archived, `stop-hook-cost` and this one.
 
 ## Evidence
 
-- `lawbook/changes/stop-hook-cost/reports/backend.md` — red-first output for the rework
+- `reports/backend.md` — gates (402/402) and the regression test
+
+- `lawbook/changes/archive/2026-12-10-stop-hook-cost/reports/backend.md` — red-first output for the rework

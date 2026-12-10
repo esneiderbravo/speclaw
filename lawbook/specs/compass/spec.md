@@ -75,3 +75,17 @@ WHEN a Bash command reads or searches indexed code with no Compass call in the l
 - Given the agent writes a file with `cat > src/new.ts <<'EOF'`
 - When the hook evaluates the command
 - Then no hint is returned
+
+### Requirement: Test flags follow the configured globs
+
+WHEN an index run or a per-file reindex finds `.speclaw/affected.json` `testGlobs` different from the globs the stored test flags were computed with, the system SHALL recompute the test flag of every indexed file, including files skipped by stat.
+
+#### Scenario: A test-glob change without --force
+- Given an index where `e2e/journey.spec.ts` is a test
+- When `testGlobs` stop matching it and `speclaw index` runs without `--force`
+- Then `e2e/journey.spec.ts` is no longer a test
+
+#### Scenario: A per-file reindex applies a glob change too
+- Given the globs changed since the last run
+- When a single unrelated file is reindexed
+- Then every file's test flag follows the new globs

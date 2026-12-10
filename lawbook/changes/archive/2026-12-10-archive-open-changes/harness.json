@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "change": "archive-open-changes",
+  "stage": "done",
+  "level": 2,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-10T19:58:24.316Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "exploration: retroactive reviews of the four open changes"
+    },
+    {
+      "at": "2026-12-10T19:58:24.634Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "planned and implemented: scopedTestGate fix (red-first), ship spec union, reports"
+    },
+    {
+      "at": "2026-12-10T19:58:24.959Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "planned and implemented: scopedTestGate fix (red-first), ship spec union, reports"
+    },
+    {
+      "at": "2026-12-10T19:58:25.510Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "implemented; to review"
+    },
+    {
+      "at": "2026-12-10T19:59:47.362Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: reports/backend.md owed with real gate output; record.md stale level and path"
+    },
+    {
+      "at": "2026-12-10T20:00:58.437Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: reports/backend.md with check/build exit 0 and 402/402 affected tests; record.md level and path fixed"
+    },
+    {
+      "at": "2026-12-10T20:01:25.451Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS: backend.md with real gates; record fixed"
+    },
+    {
+      "at": "2026-12-10T20:01:25.770Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: check/build exit 0, affected 402/402"
+    },
+    {
+      "at": "2026-12-10T20:01:28.892Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "change": "harness-stage-times",
-  "stage": "archiving",
+  "stage": "done",
   "level": 2,
   "iteration": 0,
   "maxRework": 3,
@@ -52,6 +52,13 @@
       "to": "archiving",
       "op": "advance",
       "note": "tests observed 2026-12-10: ship.test + test-script-packages 48/48, harness unit + e2e cli 116/116; check and build exit 0"
+    },
+    {
+      "at": "2026-12-10T19:58:15.714Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }
