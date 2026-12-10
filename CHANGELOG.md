@@ -5,6 +5,15 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.4] — 2026-12-10
+
+### Fixed
+
+- The `Stop` hook's test gate no longer falls back to every affected test —
+  an e2e workspace's included — when the tests inside the project's `test`
+  script have no narrower command (a `node --test` glob that does not take the
+  affected file, say). It runs the project's own test script instead.
+
 ## [2.1.3] — 2026-10-19
 
 ### Fixed
