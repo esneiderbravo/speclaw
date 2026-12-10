@@ -237,3 +237,118 @@ The system SHALL exclude `lawbook/changes/`, `lawbook/specs/`, `lawbook/anchors/
 - Given a branch whose work was shipped by the Stop hook
 - When an archive promotes a canonical spec under `lawbook/specs/` and seals an anchor under `lawbook/anchors/`
 - Then the next Stop hook skips with `unchanged-since-last-ship`
+
+### Requirement: The test gate stays inside the test script
+
+WHEN the test gate runs an affected-test selection in place of the project's `test` script and the root `scripts.test` names the packages it runs (`--workspace`, `-w`, `--prefix`, `cd <dir> &&`), the system SHALL leave out of the gate every selected test outside those packages, and SHALL apply no restriction when the script names no package, runs every workspace, or names one it cannot place.
+
+#### Scenario: An e2e workspace the test script never runs
+- Given a root `scripts.test` of `npm test --workspace api` and a change reached by tests in `apps/api` and `apps/e2e`
+- When the test gate runs
+- Then only the `apps/api` tests run and the gate's scope reports the `apps/e2e` test as outside the test script's packages
+
+#### Scenario: In-script tests that no subset command fits
+- Given a root `scripts.test` of `npm test --workspace api`, an `apps/api` runner whose test glob does not take the affected `apps/api` test, and an affected test in `apps/e2e`
+- When the test gate runs
+- Then the gate runs the project's own test script and no command reaches `apps/e2e`
+
+#### Scenario: A script that names no package
+- Given a root `scripts.test` of `vitest run`
+- When the test gate runs
+- Then every affected test is selected, as before
+
+### Requirement: Stop gates cool down when configured
+
+WHERE `ship.cooldownMinutes` is above 0, WHEN a stop finds changed work on the branch whose last passing ship is within that many minutes, the system SHALL skip the ship as `cooling-down`, and SHALL ship at the first stop past the window.
+
+#### Scenario: Work within the window waits for a later stop
+- Given `ship.cooldownMinutes: 30` and a passing ship on the branch a moment ago
+- When the work changes and the agent stops
+- Then the stop is skipped as `cooling-down`
+
+#### Scenario: No cooldown by default
+- Given no `ship.cooldownMinutes`
+- When the work changes after a passing ship and the agent stops
+- Then the change ships
+
+### Requirement: The stop reuses the agent's green test run
+
+WHEN the agent ran a test command that passed after the last edit to any changed file, with every setup step the planned test command runs and no filter that runs part of a file, the stop SHALL NOT run again the planned test files that command ran, and the report SHALL cite that run and its output.
+
+#### Scenario: Whole suite already green
+- Given a change whose agent ran `npm test` green after its last edit
+- When the stop runs its `npm test` gate
+- Then no test command runs and the gate's scope cites the agent's run
+
+#### Scenario: Edited after the run
+- Given a green run recorded before the last edit
+- When the stop runs its test gate
+- Then the planned tests run
+
+#### Scenario: Filtered run
+- Given a green run that used `--test-name-pattern`
+- When the stop runs its test gate
+- Then the planned tests run
+
+### Requirement: A failing test run points at lawbook_investigate
+
+WHEN a Bash test command fails (a `PostToolUseFailure`, or a `PostToolUse` whose output shows failures), the hook SHALL suggest `lawbook_investigate` with the failing output as `stackTrace`, at most once per failure signature per hour; a passing run SHALL get no hint.
+
+#### Scenario: Failing run
+- Given an indexed project
+- When `npm test` fails with `not ok 1`
+- Then the hook context names `lawbook_investigate`
+
+#### Scenario: Passing run
+- Given an indexed project
+- When `npx vitest run` passes
+- Then the hook returns no hint and records the run
+
+### Requirement: Ship times the harness stages from their evidence
+
+WHEN ship writes or advances a change's harness, each history entry SHALL carry the time its evidence shows — exploring at the first Compass lookup or edit since the branch was created, implementing at the first edit (oldest branch commit or uncommitted change), planning when the level was confirmed, testing at the gates' start, and archiving or reviewing at their end — never earlier than the entry before it. At level 1+ ship SHALL record the work only up to `implementing` and SHALL NOT record a review verdict.
+
+#### Scenario: Level 0 stop
+- Given a branch with a Compass lookup and a commit hours before the stop
+- When ship archives the change
+- Then exploring and implementing carry those times and testing carries the gates' start
+
+#### Scenario: Level 1+ stop
+- Given a documented level 1 change and passing gates
+- When ship runs
+- Then the harness stops at `implementing` with no review verdict
+
+### Requirement: The Stop hook is branch-agnostic
+
+WHEN the `Stop` hook runs on the base branch (`main` or `master`) with work outside the lawbook's own output, the system SHALL ship the change last shipped on that branch while no commit has landed since, and otherwise SHALL block the stop once with how to record the work and SHALL tell the user.
+
+#### Scenario: Unrecorded trunk work is never skipped in silence
+- Given a repository on `main` with an uncommitted change and no ship marker
+- When the Stop hook runs
+- Then it returns `decision: block` with a reason naming `speclaw ship <change> --summary` and a system message for the user
+
+#### Scenario: A change named on trunk keeps its work until the commit
+- Given a change shipped by name on `main`
+- When more work is made before any commit and the Stop hook runs
+- Then the hook ships the same change
+
+#### Scenario: The commit closes a trunk change
+- Given a change shipped by name on `main` and then committed
+- When new work is made and the Stop hook runs
+- Then the work is reported as unrecorded, listing the open changes it may continue
+
+#### Scenario: The block never loops
+- Given a stop the hook already blocked (`stop_hook_active`)
+- When the Stop hook runs again on the same unrecorded work
+- Then it does not block and the user is told the work was left unrecorded
+
+### Requirement: Untracked files the index ignores are not the change's work `req~untracked-vendor-not-work~1`
+
+Needs: impl, itest
+
+WHEN ship lists the change's files, the system SHALL leave out every untracked file that matches the index's `ignore` globs (`node_modules/**`, `dist/**`, `vendor/**`, … from `.speclaw/affected.json`), and SHALL keep tracked files whatever their path.
+
+#### Scenario: A dependency install not yet gitignored
+- Given a branch that edits `a.js` and an untracked `node_modules/` and `dist/` that `.gitignore` does not list
+- When ship measures the change
+- Then its files are only `a.js` and it owes no level 2+ artifact

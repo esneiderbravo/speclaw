@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "change": "ship-on-base-branch",
+  "stage": "done",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-10-16T21:52:20.778Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start"
+    },
+    {
+      "at": "2026-10-19T00:53:32.418Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance"
+    },
+    {
+      "at": "2026-10-19T00:53:32.418Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-10T19:51:20.675Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:52:46.804Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Retroactive review PASS on PR #80 diff: no blocking; 7 non-blocking in reports/review.md"
+    },
+    {
+      "at": "2026-12-10T19:56:47.312Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: ship.test + test-script-packages 48/48, harness unit + e2e cli 116/116; check and build exit 0"
+    },
+    {
+      "at": "2026-12-10T19:58:15.859Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

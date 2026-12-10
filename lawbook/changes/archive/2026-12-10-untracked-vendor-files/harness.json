@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "change": "untracked-vendor-files",
+  "stage": "done",
+  "level": 1,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-10T20:35:04.520Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: reproduced with Claude Code in a throwaway project; root cause untrackedFiles"
+    },
+    {
+      "at": "2026-12-10T20:35:04.841Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "bugfix.md, delta spec, red-first test, gates 403/403"
+    },
+    {
+      "at": "2026-12-10T20:35:05.156Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "bugfix.md, delta spec, red-first test, gates 403/403"
+    },
+    {
+      "at": "2026-12-10T20:35:05.473Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "bugfix.md, delta spec, red-first test, gates 403/403"
+    },
+    {
+      "at": "2026-12-10T20:36:32.566Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Review PASS: no blocking; generated/ trade-off noted in bugfix.md §5"
+    },
+    {
+      "at": "2026-12-10T20:36:32.888Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: check/build exit 0, affected 403/403, red-first in backend.md; Claude Code re-run in throwaway repo: 2 files, level 0"
+    },
+    {
+      "at": "2026-12-10T20:36:56.713Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

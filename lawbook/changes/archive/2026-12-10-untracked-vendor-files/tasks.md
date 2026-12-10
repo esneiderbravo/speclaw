@@ -1,0 +1,5 @@
+- [x] Reproduce and confirm root cause (Claude Code run in a throwaway project; `untrackedFiles`)
+- [x] Implement fix (`untrackedFiles` filters the index's ignore globs)
+- [x] Add regression test (red before, green after)
+- [x] Complete prevention §7 (new `ship` requirement)
+- [x] Write discipline report under reports/

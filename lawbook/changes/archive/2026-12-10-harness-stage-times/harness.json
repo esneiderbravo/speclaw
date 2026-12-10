@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "change": "harness-stage-times",
+  "stage": "done",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-10T19:51:17.845Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "retroactive: merged and released, opening harness to archive"
+    },
+    {
+      "at": "2026-12-10T19:51:18.533Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:51:18.876Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:51:19.247Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:52:39.887Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Retroactive review PASS on PR #79 diff: no blocking; 6 non-blocking in reports/review.md"
+    },
+    {
+      "at": "2026-12-10T19:56:46.951Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: ship.test + test-script-packages 48/48, harness unit + e2e cli 116/116; check and build exit 0"
+    },
+    {
+      "at": "2026-12-10T19:58:15.714Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

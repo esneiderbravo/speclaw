@@ -8,3 +8,4 @@
 - [x] Gates: `npm run check`, `npm run build`, `npm test` (1104 passed).
 - [x] Manual verification: `testScriptPackages` on a real monorepo whose `npm test` runs `api` and `web` returns `apps/backend`, `apps/web` — its e2e workspace is out.
 - [x] Docs: `docs/cortex.md`, CHANGELOG.
+- [x] Rework 1 (retroactive review FAIL): when the in-script tests have no subset command, the gate runs the project's own test script instead of the full affected selection (`scopedTestGate`); regression test fails before the fix (`reports/backend.md`).

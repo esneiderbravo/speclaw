@@ -10,4 +10,4 @@
 - [x] Manual verification: run the built `ship-on-stop` against a trunk repository.
 - [x] Produce the discipline reports under `reports/`.
 - [x] Update the technical documentation (the `ship` spec, the generated workflow block).
-- [ ] Archive the change within the same PR after review.
+- [x] Archive the change within the same PR after review.

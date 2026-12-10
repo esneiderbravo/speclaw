@@ -6,7 +6,7 @@ costing the agent a retry.
 
 ### Requirement: Archive date defaults to today
 
-WHEN `lawbook_change` action `archive` (or the `lawbook_archive` alias) is called without `date`, the system SHALL archive under today's date.
+WHEN `lawbook_change` action `archive` is called without `date`, the system SHALL archive under today's date.
 
 #### Scenario: Archive without a date
 - Given a change that is ready to archive
@@ -24,7 +24,7 @@ WHEN a change carries delta specs that differ from the canonical specs, `archive
 
 ### Requirement: The target change is inferred
 
-WHEN `validate`, `sync`, `archive`, `ship`, `level` in mode `set` or `promote`, or `harness` is called without `change`, the system SHALL use `name` if given, else the only active change, else the active change the current branch ships.
+WHEN `validate`, `sync`, `archive`, `ship`, or `level` in mode `set` or `promote` is called without `change`, the system SHALL use `name` if given, else the only active change, else the active change the current branch ships.
 
 #### Scenario: The branch picks the change
 - Given active changes `default-cost-center` and `unrelated` on branch `feat/FAR-1360-default-cost-center`
