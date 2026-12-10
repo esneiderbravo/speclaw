@@ -1012,6 +1012,51 @@ test("the test gate never reaches a package the project's test script does not r
   assert.doesNotMatch(gate.command, /apps\/e2e/);
 });
 
+// Covers: req~test-gate-stays-in-test-script~1
+test("the test gate runs the test script, not the e2e package, when the in-script tests cannot be narrowed", async (t) => {
+  const root = tmpRepo(t);
+  git(root, "init", "-q", "-b", "main");
+  git(root, "config", "user.email", "t@t");
+  git(root, "config", "user.name", "t");
+  specInit(root);
+  const write = (rel: string, body: string) => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), body);
+  };
+  write(
+    "package.json",
+    JSON.stringify({ workspaces: ["apps/*"], scripts: { test: "npm test --workspace api" } }),
+  );
+  // The api runner only takes test/*.test.js, so the affected src/sum.spec.ts
+  // has no subset command there.
+  write(
+    "apps/api/package.json",
+    JSON.stringify({ name: "api", scripts: { test: "node --test test/*.test.js" } }),
+  );
+  write("apps/api/test/ok.test.js", `require("node:test")("ok", () => {});\n`);
+  write("apps/e2e/package.json", JSON.stringify({ name: "e2e", scripts: { test: FAIL } }));
+  write("apps/api/src/sum.ts", "export function sum(a: number): number {\n  return a;\n}\n");
+  write(
+    "apps/api/src/sum.spec.ts",
+    `import { sum } from "./sum.js";\nexport function checks(): number {\n  return sum(1);\n}\n`,
+  );
+  write(
+    "apps/e2e/sum.spec.ts",
+    `import { sum } from "../api/src/sum.js";\nexport function journey(): number {\n  return sum(2);\n}\n`,
+  );
+  fs.appendFileSync(path.join(root, "lawbook", "config.yaml"), `\nship:\n  gates: ["npm test"]\n`);
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "init");
+  git(root, "checkout", "-q", "-b", "fix/sum");
+  write("apps/api/src/sum.ts", "export function sum(a: number): number {\n  return a + 0;\n}\n");
+  await buildIndex(root);
+
+  const r = shipChange(root, "sum");
+
+  assert.equal(r.gatesPassed, true, JSON.stringify(r.gates, null, 2));
+  for (const g of r.gates) assert.doesNotMatch(g.command, /apps\/e2e/);
+});
+
 // Covers: req~stop-gates-cooldown~1
 test("ship.cooldownMinutes leaves new work for a later stop, then ships it", (t) => {
   const root = gitFixture(t);

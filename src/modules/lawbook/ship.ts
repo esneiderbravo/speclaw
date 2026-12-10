@@ -219,6 +219,9 @@ function scopedTestGate(
           })),
         };
       }
+      // The full selection would reach the outside packages; the project's own
+      // test script stays inside them.
+      return full(`no subset command fits ${where}`);
     }
     return {
       command: at.command,
