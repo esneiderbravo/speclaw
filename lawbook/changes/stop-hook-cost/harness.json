@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "stop-hook-cost",
-  "stage": "implementing",
+  "stage": "archiving",
   "level": 3,
-  "iteration": 0,
+  "iteration": 1,
   "maxRework": 3,
   "verdicts": {
-    "review": null,
-    "test": null
+    "review": "PASS",
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -28,6 +28,41 @@
       "from": "planning",
       "to": "implementing",
       "op": "advance"
+    },
+    {
+      "at": "2026-12-10T19:51:21.045Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:53:13.602Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL — see reports/review.md"
+    },
+    {
+      "at": "2026-12-10T19:56:21.242Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: scopedTestGate returns the project's test script when no subset command fits; red-first test in reports/backend.md; check/build/48 tests green"
+    },
+    {
+      "at": "2026-12-10T19:57:59.525Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS: scopedTestGate fix verified at ship.ts:222-224 with red-first test"
+    },
+    {
+      "at": "2026-12-10T19:58:00.330Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: ship.test + test-script-packages 48/48 (red-first in backend.md); check and build exit 0"
     }
   ]
 }

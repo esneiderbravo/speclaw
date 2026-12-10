@@ -15,4 +15,4 @@
 - [x] 2.1 Update the level 1+ ship test; add the stage-timing test (one clock for the whole test)
 - [x] 2.2 Run the quality gates and verify they pass
 - [x] 2.3 Write the discipline reports under reports/ (written by ship from the gates)
-- [ ] 2.4 Archive the change within the same PR
+- [x] 2.4 Archive the change within the same PR

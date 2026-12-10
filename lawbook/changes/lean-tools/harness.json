@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "change": "lean-tools",
+  "stage": "archiving",
+  "level": 3,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-10T19:51:18.164Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "retroactive: merged and released, opening harness to archive"
+    },
+    {
+      "at": "2026-12-10T19:51:19.614Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:51:19.959Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:51:20.311Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "retroactive: implemented and merged; gates green in reports/change.md"
+    },
+    {
+      "at": "2026-12-10T19:53:13.946Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL — see reports/review.md"
+    },
+    {
+      "at": "2026-12-10T19:56:21.573Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: reports/api.md with contract + 51-scenario coverage table; 84 contract tests green"
+    },
+    {
+      "at": "2026-12-10T19:57:59.885Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS: api.md covers the MCP contract and all 51 scenarios"
+    },
+    {
+      "at": "2026-12-10T19:58:00.683Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: contract/surface/hooks 58/58 + 26/26 (api.md), ship.test 48/48; check and build exit 0"
+    }
+  ]
+}
