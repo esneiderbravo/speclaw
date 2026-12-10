@@ -18,5 +18,6 @@
   "confirmedBy": "human",
   "confirmedAt": "2026-12-10T20:29:39.156Z",
   "promotions": [],
-  "changeType": "bug"
+  "changeType": "bug",
+  "resolution": "fixed"
 }

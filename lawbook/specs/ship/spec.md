@@ -341,3 +341,14 @@ WHEN the `Stop` hook runs on the base branch (`main` or `master`) with work outs
 - Given a stop the hook already blocked (`stop_hook_active`)
 - When the Stop hook runs again on the same unrecorded work
 - Then it does not block and the user is told the work was left unrecorded
+
+### Requirement: Untracked files the index ignores are not the change's work `req~untracked-vendor-not-work~1`
+
+Needs: impl, itest
+
+WHEN ship lists the change's files, the system SHALL leave out every untracked file that matches the index's `ignore` globs (`node_modules/**`, `dist/**`, `vendor/**`, … from `.speclaw/affected.json`), and SHALL keep tracked files whatever their path.
+
+#### Scenario: A dependency install not yet gitignored
+- Given a branch that edits `a.js` and an untracked `node_modules/` and `dist/` that `.gitignore` does not list
+- When ship measures the change
+- Then its files are only `a.js` and it owes no level 2+ artifact

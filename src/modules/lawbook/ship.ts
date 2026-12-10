@@ -360,6 +360,7 @@ function onlyMapChanged(projectPath: string, base: string | null): boolean {
  * node_modules/ yet would otherwise size an install as thousands of changed files.
  */
 function untrackedFiles(projectPath: string): string[] {
+  // Covers: req~untracked-vendor-not-work~1
   const { ignore } = loadAffectedConfig(projectPath);
   return git(projectPath, [
     "-c",

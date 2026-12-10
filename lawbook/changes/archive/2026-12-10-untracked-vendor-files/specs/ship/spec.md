@@ -344,6 +344,8 @@ WHEN the `Stop` hook runs on the base branch (`main` or `master`) with work outs
 
 ### Requirement: Untracked files the index ignores are not the change's work `req~untracked-vendor-not-work~1`
 
+Needs: impl, itest
+
 WHEN ship lists the change's files, the system SHALL leave out every untracked file that matches the index's `ignore` globs (`node_modules/**`, `dist/**`, `vendor/**`, … from `.speclaw/affected.json`), and SHALL keep tracked files whatever their path.
 
 #### Scenario: A dependency install not yet gitignored

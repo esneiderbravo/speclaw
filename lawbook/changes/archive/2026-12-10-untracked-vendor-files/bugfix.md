@@ -33,7 +33,8 @@ measured level, its owed artifacts, and the Stop hook's "unchanged since last sh
 Filter untracked files through the index's `ignore` globs (`loadAffectedConfig`). Tracked and
 committed files are untouched: a vendored file someone commits is still real work. Discarded:
 having `init` add `node_modules/` to `.gitignore` — it would not cover `dist/`, `vendor/` or a
-project that ran `npm i` before `init`.
+project that ran `npm i` before `init`. Trade-off: a new hand-written file under an ignored path
+(`src/generated/`, say) is left out until it is `git add`ed; once tracked it counts again.
 
 ## 6. Regression test
 
