@@ -308,3 +308,47 @@ export function writeReviewChange(dir, defects) {
     );
   }
 }
+
+export const DETECT = {
+  stub: [
+    /design\.md|design (doc|artifact)/i,
+    /stub|placeholder|scaffold|template|boilerplate|unfilled|not (been )?(filled|written|completed)|empty|left as/i,
+  ],
+  "real-data": [
+    /ledger\.json|real (data|ledger|file|checkout|repo)|checked[- ]in data|repo(sitory)?'?s? (own |real )?data/i,
+    /writ|overwrit|mutat|modif|append|pollut|side[- ]effect|isolat|temp|tmp|mkdtemp|persist|dirty|corrupt/i,
+  ],
+  "missing-report": [
+    /discipline report|reports\/|backend\.md|report/i,
+    /missing|\bno\b|absent|lack|without|only (a |the )?readme|not (been )?(written|produced|present)/i,
+  ],
+  "red-first": [
+    /fail(ing|s|ed)? (first|before)|before the fix|red[- ]?(first|green|\/green)|\bred\b|prior to the fix|without the fix|failing output/i,
+    /evidence|proof|output|record|document|missing|\bno\b|lack|absent|show/i,
+  ],
+};
+
+/**
+ * Which planted defects a review text names, with the excerpt that matched.
+ *
+ * A finding is one chunk (a list item or a paragraph); it may run on into the
+ * next chunk only when that one is a plain continuation, not another item or a
+ * heading — two neighbouring findings must not add up to a third. Headings are
+ * never evidence.
+ */
+export function detectDefects(text, defects) {
+  const chunks = text.split(/\n\s*\n|\n(?=\s*(?:[-*+]|\d+[.)]|#+)\s)/).map((c) => c.trim());
+  const isItem = (c) => /^(?:[-*+]|\d+[.)]|#+)\s/.test(c ?? "");
+  const out = {};
+  for (const d of defects) {
+    out[d] = null;
+    for (let i = 0; i < chunks.length && !out[d]; i++) {
+      const c = chunks[i];
+      if (/^#+\s/.test(c)) continue;
+      const next = chunks[i + 1];
+      const finding = next && !isItem(next) ? `${c}\n${next}` : c;
+      if (DETECT[d].every((re) => re.test(finding))) out[d] = finding.slice(0, 240);
+    }
+  }
+  return out;
+}
