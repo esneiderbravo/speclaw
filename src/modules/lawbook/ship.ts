@@ -354,8 +354,13 @@ function onlyMapChanged(projectPath: string, base: string | null): boolean {
   }
 }
 
-/** New files not yet added, outside the lawbook's own output ({@link OWN_OUTPUT}). */
+/**
+ * New files not yet added, outside the lawbook's own output ({@link OWN_OUTPUT})
+ * and the index's ignore globs: a fresh project whose .gitignore does not list
+ * node_modules/ yet would otherwise size an install as thousands of changed files.
+ */
 function untrackedFiles(projectPath: string): string[] {
+  const { ignore } = loadAffectedConfig(projectPath);
   return git(projectPath, [
     "-c",
     "core.quotePath=false",
@@ -364,7 +369,7 @@ function untrackedFiles(projectPath: string): string[] {
     "--exclude-standard",
   ])
     .split("\n")
-    .filter((f) => f && !isOwnOutput(f));
+    .filter((f) => f && !isOwnOutput(f) && !matchesAny(f, ignore));
 }
 
 function secs(ms: number): string {

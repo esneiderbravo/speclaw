@@ -1057,6 +1057,23 @@ test("the test gate runs the test script, not the e2e package, when the in-scrip
   for (const g of r.gates) assert.doesNotMatch(g.command, /apps\/e2e/);
 });
 
+// Covers: req~untracked-vendor-not-work~1
+test("untracked installs under the index's ignore globs are not the change's files", (t) => {
+  const root = gitFixture(t);
+  git(root, "checkout", "-qb", "feat/widget");
+  // A fresh project whose .gitignore does not list node_modules yet.
+  for (const rel of ["node_modules/dep/index.js", "node_modules/dep/README.md", "dist/a.js"]) {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), "export {};\n");
+  }
+  fs.writeFileSync(path.join(root, "a.js"), "export const a = 2;\n");
+
+  const r = shipChange(root, "widget", { summary: "a widget value" });
+
+  assert.deepEqual(r.files, ["a.js"]);
+  assert.deepEqual(r.pending, [], "a one-file change owes no level 2+ artifacts");
+});
+
 // Covers: req~stop-gates-cooldown~1
 test("ship.cooldownMinutes leaves new work for a later stop, then ships it", (t) => {
   const root = gitFixture(t);
