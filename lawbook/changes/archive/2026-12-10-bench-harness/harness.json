@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "bench-harness",
-  "stage": "implementing",
+  "stage": "done",
   "level": 2,
   "iteration": 1,
   "maxRework": 3,
   "verdicts": {
-    "review": "FAIL",
-    "test": null
+    "review": "PASS",
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -45,6 +45,34 @@
       "to": "implementing",
       "op": "rework",
       "note": "Review FAIL: spec says worktree, code uses git archive; plus sandbox gaps"
+    },
+    {
+      "at": "2026-12-10T21:50:08.915Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: spec wording, sandboxed --version and XDG_CONFIG_HOME, baseline cleanup, heading findings; 7/7, dry runs green"
+    },
+    {
+      "at": "2026-12-10T21:51:19.767Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS"
+    },
+    {
+      "at": "2026-12-10T21:51:20.088Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-10: check/build exit 0, unit 7/7, dry runs exit 0, discovery + 4 live review probes"
+    },
+    {
+      "at": "2026-12-10T21:51:20.897Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }

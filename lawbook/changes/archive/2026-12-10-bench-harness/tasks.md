@@ -19,4 +19,4 @@
 - [x] 2.3 Run `agent-discovery.mjs` for real with every installed agent; record it in `docs/benchmarks/agents.md`
 - [x] 2.4 Run the gates and verify they pass
 - [x] 2.5 Write the discipline reports under reports/
-- [ ] 2.6 Archive the change within the same PR
+- [x] 2.6 Archive the change within the same PR
