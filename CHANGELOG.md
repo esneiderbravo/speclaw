@@ -5,6 +5,31 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.5] — 2026-12-10
+
+### Added
+
+- `scripts/bench/agent-discovery.mjs`: a model-free probe that installs the
+  build in a throwaway repo per agent CLI found (Claude Code, Codex, Cursor,
+  GitHub Copilot CLI), runs `speclaw init` for it, and checks the agent's own
+  MCP listing under an empty sandboxed home — `listed`, `needs-trust`,
+  `missing` or `no-cli`. First run: Claude Code and Cursor listed, Copilot
+  needs the folder trusted, Codex missing (it reads TOML, not
+  `.codex/mcp.json`). See `docs/benchmarks/agents.md`.
+- `cortex-flow.mjs --agent claude|codex|cursor|copilot`: per-agent presets
+  (headless command, MCP wired to the build under test), and Compass calls
+  counted from the fixture's own log, for any agent.
+- `cortex-flow.mjs --baseline <git-ref>`: builds the ref from `git archive`
+  and runs every mode against both builds, alternating, with a side-by-side
+  summary for main-vs-branch performance reports.
+
+### Fixed
+
+- The Cortex review probe no longer credits a planted defect to a finding that
+  does not name it: matches stay inside one finding, and headings are never
+  evidence. Before, a red-first finding next to a `design.md` remark counted as
+  a caught `stub`.
+
 ## [2.1.4] — 2026-12-10
 
 ### Fixed
