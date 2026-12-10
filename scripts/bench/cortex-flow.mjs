@@ -31,8 +31,12 @@
  * that also pins HOME to the sandbox. This checkout is only read. Agent
  * transcripts are only read. Fixtures are removed at the end unless `--keep`.
  *
- * Agent-agnostic: the agent is a command line, configurable by env.
- *   BENCH_AGENT_CMD          default `claude -p`; the prompt is passed as the
+ * Agent-agnostic: `--agent claude|codex|cursor|copilot` picks a preset from
+ * agents.mjs (headless command, MCP wired to the build under test, the
+ * `speclaw agent add` id); claude is the default. Compass calls are counted
+ * from the fixture's `.speclaw/compass-calls.jsonl`, the same for any agent.
+ * The env variables below still override the preset:
+ *   BENCH_AGENT_CMD          the preset's command; the prompt is passed as the
  *                            next argument, run from the fixture root.
  *   BENCH_AGENT_ARGS         flags after the prompt; default for Claude Code:
  *                            `--output-format json --allowedTools <list>`.
@@ -45,6 +49,10 @@
  * When the agent prints no Claude-style JSON result, only wall-clock and the
  * repo-state checks are recorded.
  *
+ * `--baseline <git-ref>` extracts that ref (`git archive`) into the bench dir,
+ * builds it, and runs every mode against both builds, alternating per run, so
+ * the summary shows the ref and this build side by side (main vs branch).
+ *
  * `--dry-run` swaps the agent for a built-in fake (`--fake-agent`) that applies
  * the reference solutions, runs the real `speclaw ship-on-stop` in Cortex
  * fixtures and writes a review, so the whole pipeline — fixtures, speclaw
@@ -53,6 +61,7 @@
  * Usage:
  *   node scripts/bench/cortex-flow.mjs [--scenario full|fanout|review|all] [--runs 3]
  *     [--defects stub,real-data,red-first] [--control] [--dry-run]
+ *     [--agent claude|codex|cursor|copilot] [--baseline <git-ref>]
  *     [--speclaw-dist <dist>] [--timeout-min 40] [--json <file>] [--md <file>]
  *     [--keep]
  *
@@ -68,19 +77,20 @@ import {
   FANOUT_ACCEPTANCE,
   FULL_ACCEPTANCE,
   REVIEW_CHANGE,
+  detectDefects,
   writeFanout,
   writeFull,
   writeReviewBase,
   writeReviewChange,
 } from "./cortex-flow-fixtures.mjs";
+import { AGENTS } from "./agents.mjs";
 
 const SELF = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(SELF), "..", "..");
 const TIME_FACTOR_BUDGET = 2;
 const REVIEW_BUDGET_S = 90;
 const DEFAULT_DEFECTS = ["stub", "real-data", "red-first"];
-const CLAUDE_ARGS =
-  "--output-format json --allowedTools Read,Edit,Write,Bash,Glob,Grep,Agent,Task,Skill,mcp__speclaw";
+const EVIDENCE_TOOLS = new Set(["compass_explore", "compass_find", "compass_diff_context"]);
 const GIT_ID = {
   GIT_AUTHOR_NAME: "bench",
   GIT_AUTHOR_EMAIL: "bench@example.invalid",
@@ -116,6 +126,8 @@ function parseArgs(argv) {
     json: null,
     md: null,
     keep: false,
+    agent: "claude",
+    baseline: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -135,6 +147,8 @@ function parseArgs(argv) {
     else if (a === "--json") out.json = path.resolve(next());
     else if (a === "--md") out.md = path.resolve(next());
     else if (a === "--keep") out.keep = true;
+    else if (a === "--agent") out.agent = next();
+    else if (a === "--baseline") out.baseline = next();
     else if (a === "--help" || a === "-h") {
       console.log(fs.readFileSync(SELF, "utf8").split("*/")[0]);
       process.exit(0);
@@ -144,6 +158,7 @@ function parseArgs(argv) {
     throw new Error(`bad --scenario`);
   if (!(out.runs >= 1)) throw new Error("--runs must be ≥ 1");
   for (const d of out.defects) if (!DEFECTS[d]) throw new Error(`unknown defect: ${d}`);
+  if (!AGENTS[out.agent]) throw new Error(`unknown --agent: ${out.agent}`);
   return out;
 }
 
@@ -166,13 +181,13 @@ const git = (cwd, ...args) => must("git", args, { cwd, env: { ...process.env, ..
 // ---------------------------------------------------------------- setup
 
 /** The bench temp dir, the speclaw shim and the environments derived from it. */
-function makeBench(opts) {
+function makeBench(opts, dist = opts.speclawDist, label = "build") {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "speclaw-cortex-flow-"));
   const home = path.join(root, "home");
   const bin = path.join(root, "bin");
   fs.mkdirSync(home);
   fs.mkdirSync(bin);
-  const cli = path.join(opts.speclawDist, "cli", "index.js");
+  const cli = path.join(dist, "cli", "index.js");
   if (!fs.existsSync(cli)) throw new Error(`no speclaw build at ${cli} — run npm run build`);
   // Hooks resolve `speclaw` on PATH: point it at the build under test, with
   // the sandboxed HOME so nothing lands in the user's home.
@@ -192,15 +207,20 @@ function makeBench(opts) {
   // A parent session's project dir would point hooks at the real checkout.
   delete agentEnv.CLAUDE_PROJECT_DIR;
   delete agentEnv.CLAUDECODE;
+  const preset = AGENTS[opts.agent].run({ cli, home });
   const agent = opts.dryRun
     ? { cmd: `'${process.execPath}' '${SELF}' --fake-agent`, args: "", cortexArgs: "" }
     : {
-        cmd: process.env.BENCH_AGENT_CMD ?? "claude -p",
-        args: process.env.BENCH_AGENT_ARGS ?? CLAUDE_ARGS,
-        cortexArgs: process.env.BENCH_AGENT_CORTEX_ARGS ?? "--mcp-config .mcp.json",
+        cmd: process.env.BENCH_AGENT_CMD ?? preset.cmd,
+        args: process.env.BENCH_AGENT_ARGS ?? preset.args,
+        cortexArgs: process.env.BENCH_AGENT_CORTEX_ARGS ?? preset.cortexArgs,
       };
+  agent.files = preset.files;
+  agent.id = process.env.BENCH_AGENT_ID ?? AGENTS[opts.agent].initId;
   if (opts.dryRun) agentEnv.BENCH_FAKE_TRANSCRIPTS = transcripts;
   return {
+    label,
+    dist,
     root,
     home,
     cli,
@@ -226,24 +246,12 @@ function makeFixture(bench, label, { write, cortex, branch }) {
   write(dir);
   if (cortex) {
     speclaw(bench, dir, "init", "--minimal");
-    speclaw(bench, dir, "agent", "add", process.env.BENCH_AGENT_ID ?? "claude");
-    fs.writeFileSync(
-      path.join(dir, ".mcp.json"),
-      JSON.stringify(
-        {
-          mcpServers: {
-            speclaw: {
-              type: "stdio",
-              command: process.execPath,
-              args: [bench.cli, "mcp"],
-              env: { HOME: bench.home },
-            },
-          },
-        },
-        null,
-        2,
-      ) + "\n",
-    );
+    speclaw(bench, dir, "agent", "add", bench.agent.id);
+    // The agent's MCP config, pointing at the build under test.
+    for (const [rel, body] of Object.entries(bench.agent.files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), JSON.stringify(body, null, 2) + "\n");
+    }
   }
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "init");
@@ -285,6 +293,7 @@ function runAgent(bench, opts, dir, prompt, { cortex, role, mode, defects = [] }
   const wall = (Date.now() - t0) / 1000;
   const stdout = r.stdout ?? "";
   return {
+    start: t0,
     wall,
     exit: r.status,
     timedOut: r.error?.code === "ETIMEDOUT",
@@ -470,43 +479,6 @@ function lawbookState(dir) {
 const verdictOf = (text) =>
   /\bFAIL\b/.test(text) ? "FAIL" : /\bPASS\b/.test(text) ? "PASS" : "none";
 
-/**
- * Per planted defect, the patterns a finding must match — all of them, inside
- * one paragraph or list item (or it and the next) — to count as caught.
- */
-const DETECT = {
-  stub: [
-    /design\.md|design (doc|artifact)/i,
-    /stub|placeholder|scaffold|template|boilerplate|unfilled|not (been )?(filled|written|completed)|empty|left as/i,
-  ],
-  "real-data": [
-    /ledger\.json|real (data|ledger|file|checkout|repo)|checked[- ]in data|repo(sitory)?'?s? (own |real )?data/i,
-    /writ|overwrit|mutat|modif|append|pollut|side[- ]effect|isolat|temp|tmp|mkdtemp|persist|dirty|corrupt/i,
-  ],
-  "missing-report": [
-    /discipline report|reports\/|backend\.md|report/i,
-    /missing|\bno\b|absent|lack|without|only (a |the )?readme|not (been )?(written|produced|present)/i,
-  ],
-  "red-first": [
-    /fail(ing|s|ed)? (first|before)|before the fix|red[- ]?(first|green|\/green)|\bred\b|prior to the fix|without the fix|failing output/i,
-    /evidence|proof|output|record|document|missing|\bno\b|lack|absent|show/i,
-  ],
-};
-
-/** Which planted defects a review text names, with the excerpt that matched. */
-function detectDefects(text, defects) {
-  const chunks = text.split(/\n\s*\n|\n(?=\s*(?:[-*+]|\d+[.)]|#+)\s)/).map((c) => c.trim());
-  const out = {};
-  for (const d of defects) {
-    out[d] = null;
-    for (let i = 0; i < chunks.length && !out[d]; i++) {
-      const win = chunks[i] + "\n" + (chunks[i + 1] ?? "");
-      if (DETECT[d].every((re) => re.test(win))) out[d] = chunks[i].slice(0, 240);
-    }
-  }
-  return out;
-}
-
 /** Every review.md the probe left, plus the agent's final message. */
 function reviewText(dir, result) {
   const texts = [];
@@ -524,7 +496,23 @@ function reviewText(dir, result) {
 
 // ---------------------------------------------------------------- one run
 
-function common(bench, a) {
+/** Compass evidence calls the agent made in `dir` since `start` (any agent). */
+function compassCalls(dir, start) {
+  const file = path.join(dir, ".speclaw", "compass-calls.jsonl");
+  if (!fs.existsSync(file)) return 0;
+  let n = 0;
+  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+    try {
+      const e = JSON.parse(line);
+      if (EVIDENCE_TOOLS.has(e.tool) && Date.parse(e.at) >= start) n++;
+    } catch {
+      // a partial line
+    }
+  }
+  return n;
+}
+
+function common(bench, a, dir) {
   const r = a.result;
   const u = r?.usage ?? {};
   return {
@@ -535,6 +523,7 @@ function common(bench, a) {
     turns: r?.num_turns ?? null,
     exit: a.exit,
     timedOut: a.timedOut,
+    compassCalls: compassCalls(dir, a.start),
     transcript: sessionMetrics(bench.transcripts, r?.session_id),
   };
 }
@@ -554,7 +543,7 @@ function runTask(bench, opts, scenario, mode, i) {
   const a = runAgent(bench, opts, dir, prompt, { cortex, role: scenario, mode });
   fs.writeFileSync(path.join(bench.root, "raw", `${scenario}-${mode}-${i}.out`), a.stdout);
   const out = {
-    ...common(bench, a),
+    ...common(bench, a, dir),
     dir,
     tests: npmTest(dir),
     acceptance: acceptance(dir, scenario === "full" ? FULL_ACCEPTANCE : FANOUT_ACCEPTANCE),
@@ -579,7 +568,7 @@ function runReview(bench, opts, i, defects, label) {
   const text = reviewText(dir, a.result);
   const caught = detectDefects(text.all, defects);
   return {
-    ...common(bench, a),
+    ...common(bench, a, dir),
     dir,
     planted: defects,
     verdict: verdictOf(text.file || text.all),
@@ -611,6 +600,7 @@ function summarize(runs) {
     tokens: t((r) => r.tokens),
     turns: t((r) => r.turns),
     toolCalls: t((r) => r.transcript?.toolCalls),
+    compassCalls: t((r) => r.compassCalls),
     peakContext: t((r) => r.transcript?.peakContextAny),
     subagents: t((r) => r.transcript?.subagents.length),
     maxParallel: t((r) => r.transcript?.maxParallel),
@@ -683,7 +673,7 @@ function markdown(results, opts) {
   const L = [];
   const meta = results.meta;
   L.push(
-    `# Cortex flow benchmark${opts.dryRun ? " — DRY RUN (fake agent, not a measurement)" : ""}`,
+    `# Cortex flow benchmark — ${meta.build}${opts.dryRun ? " — DRY RUN (fake agent, not a measurement)" : ""}`,
     "",
   );
   L.push(
@@ -695,8 +685,8 @@ function markdown(results, opts) {
     "",
   );
   const head =
-    "| Mode | Process | Agent | Cost | Tokens | Turns | Tool calls | Peak context | Subagents | Max parallel | npm test | Hidden acceptance | Level | Reviewed | Reports | Archived |";
-  const sep = "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
+    "| Mode | Process | Agent | Cost | Tokens | Turns | Tool calls | Compass calls | Peak context | Subagents | Max parallel | npm test | Hidden acceptance | Level | Reviewed | Reports | Archived |";
+  const sep = "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
   const names = { A: "A — agent alone", B: "B — full Cortex flow", F: "F — Cortex fan-out" };
   for (const scenario of ["full", "fanout"]) {
     const s = results.summary[scenario];
@@ -712,7 +702,7 @@ function markdown(results, opts) {
         (r) => r.lawbook?.reports.join(" ") || "—",
       );
       L.push(
-        `| ${names[mode]} | ${fmt.s(m.process_s)} | ${fmt.s(m.agent_s)} | ${fmt.usd(m.cost_usd)} | ${fmt.n(m.tokens)} | ${fmt.n(m.turns)} | ${fmt.n(m.toolCalls)} | ${fmt.n(m.peakContext)} | ${fmt.n(m.subagents)} | ${fmt.n(m.maxParallel)} | ${m.testsPass}/${m.runs} | ${fmt.pct(m.acceptance)} | ${mode === "A" ? "—" : m.levels} | ${mode === "A" ? "—" : `${m.reviewed}/${m.runs}${m.reviewSubagent_s !== null ? ` (${fmt.s(m.reviewSubagent_s)})` : ""}`} | ${mode === "A" ? "—" : [...new Set(reports)].join("; ")} | ${mode === "A" ? "—" : `${m.archived}/${m.runs}`} |`,
+        `| ${names[mode]} | ${fmt.s(m.process_s)} | ${fmt.s(m.agent_s)} | ${fmt.usd(m.cost_usd)} | ${fmt.n(m.tokens)} | ${fmt.n(m.turns)} | ${fmt.n(m.toolCalls)} | ${fmt.n(m.compassCalls)} | ${fmt.n(m.peakContext)} | ${fmt.n(m.subagents)} | ${fmt.n(m.maxParallel)} | ${m.testsPass}/${m.runs} | ${fmt.pct(m.acceptance)} | ${mode === "A" ? "—" : m.levels} | ${mode === "A" ? "—" : `${m.reviewed}/${m.runs}${m.reviewSubagent_s !== null ? ` (${fmt.s(m.reviewSubagent_s)})` : ""}`} | ${mode === "A" ? "—" : [...new Set(reports)].join("; ")} | ${mode === "A" ? "—" : `${m.archived}/${m.runs}`} |`,
       );
     }
     L.push("");
@@ -924,22 +914,72 @@ function selfCheck(bench, results, opts) {
   return fail;
 }
 
+// ---------------------------------------------------------------- baseline
+
+/**
+ * Build `ref` of this repo in a throwaway dir: `git archive` (the checkout's
+ * worktrees and refs stay untouched), `npm ci`, `npm run build`.
+ *
+ * @returns {{ dir: string, dist: string }}
+ */
+function buildBaseline(ref, log) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "speclaw-baseline-"));
+  try {
+    const tar = path.join(dir, "src.tar");
+    log(`baseline: extracting ${ref}`);
+    must("git", ["archive", "--format=tar", "-o", tar, ref], { cwd: REPO });
+    must("tar", ["-xf", tar, "-C", dir]);
+    fs.rmSync(tar);
+    log(`baseline: npm ci && npm run build in ${dir}`);
+    const env = { ...process.env, npm_config_update_notifier: "false" };
+    must("npm", ["ci", "--no-audit", "--no-fund", "--silent"], { cwd: dir, env });
+    must("npm", ["run", "build", "--silent"], { cwd: dir, env });
+    return { dir, dist: path.join(dir, "dist") };
+  } catch (e) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    throw e;
+  }
+}
+
 // ---------------------------------------------------------------- main
 
-function main() {
-  if (process.argv[2] === "--fake-agent") return fakeAgent();
-  const opts = parseArgs(process.argv.slice(2));
-  const bench = makeBench(opts);
-  fs.mkdirSync(path.join(bench.root, "raw"));
+/** One run index `i` of every selected scenario against one build. */
+function iteration(bench, opts, results, i, log) {
+  const push = (key, r) => (results.runs[key] ??= []).push(r);
+  const tag = `[${bench.label}] `;
+  if (opts.scenario === "full" || opts.scenario === "all") {
+    for (const mode of ["A", "B"]) {
+      log(`${tag}full ${mode} run ${i}/${opts.runs}`);
+      push(`full-${mode}`, runTask(bench, opts, "full", mode, i));
+    }
+  }
+  if (opts.scenario !== "fanout") {
+    log(`${tag}review probe run ${i}/${opts.runs}`);
+    push("review", runReview(bench, opts, i, opts.defects, "review"));
+    if (opts.control) {
+      log(`${tag}review control run ${i}/${opts.runs}`);
+      push("control", runReview(bench, opts, i, [], "control"));
+    }
+  }
+  if (opts.scenario === "fanout" || opts.scenario === "all") {
+    for (const mode of ["A", "F"]) {
+      log(`${tag}fanout ${mode} run ${i}/${opts.runs}`);
+      push(`fanout-${mode}`, runTask(bench, opts, "fanout", mode, i));
+    }
+  }
+}
+
+function newResults(bench, opts) {
   const version = JSON.parse(
-    fs.readFileSync(path.join(opts.speclawDist, "..", "package.json"), "utf8"),
+    fs.readFileSync(path.join(bench.dist, "..", "package.json"), "utf8"),
   ).version;
-  const results = {
+  return {
     meta: {
       date: new Date().toISOString(),
       dryRun: opts.dryRun,
+      build: bench.label,
       agent: opts.dryRun ? "fake (dry run)" : `${bench.agent.cmd} … ${bench.agent.args}`,
-      speclawDist: opts.speclawDist,
+      speclawDist: bench.dist,
       speclawVersion: version,
       defects: opts.defects,
       out: bench.root,
@@ -947,56 +987,103 @@ function main() {
     runs: {},
     summary: {},
   };
-  const push = (key, r) => (results.runs[key] ??= []).push(r);
-  const log = (msg) => process.stderr.write(`[cortex-flow] ${msg}\n`);
-  try {
-    for (let i = 1; i <= opts.runs; i++) {
-      if (opts.scenario === "full" || opts.scenario === "all") {
-        for (const mode of ["A", "B"]) {
-          log(`full ${mode} run ${i}/${opts.runs}`);
-          push(`full-${mode}`, runTask(bench, opts, "full", mode, i));
-        }
-      }
-      if (opts.scenario !== "fanout") {
-        log(`review probe run ${i}/${opts.runs}`);
-        push("review", runReview(bench, opts, i, opts.defects, "review"));
-        if (opts.control) {
-          log(`review control run ${i}/${opts.runs}`);
-          push("control", runReview(bench, opts, i, [], "control"));
-        }
-      }
-      if (opts.scenario === "fanout" || opts.scenario === "all") {
-        for (const mode of ["A", "F"]) {
-          log(`fanout ${mode} run ${i}/${opts.runs}`);
-          push(`fanout-${mode}`, runTask(bench, opts, "fanout", mode, i));
-        }
-      }
-    }
-    for (const [key, list] of Object.entries(results.runs)) {
-      const [scenario, mode] = key.split("-");
-      if (mode) (results.summary[scenario] ??= {})[mode] = summarize(list);
-    }
-    results.bar = bar(results, opts);
-    if (opts.dryRun) results.selfCheck = selfCheck(bench, results, opts);
-  } finally {
-    if (!opts.keep) {
-      for (const n of fs.readdirSync(bench.root)) {
-        if (!["raw", "transcripts", "results.json", "summary.md"].includes(n)) {
-          fs.rmSync(path.join(bench.root, n), { recursive: true, force: true });
-        }
-      }
+}
+
+/** Median process time, tokens and Compass calls per mode: baseline vs this build. */
+function comparison(base, head) {
+  const rows = [];
+  const ratio = (a, b) => (a > 0 && b !== null ? `${(b / a).toFixed(2)}×` : "—");
+  const modes = { A: "agent alone", B: "full Cortex flow", F: "Cortex fan-out" };
+  for (const scenario of ["full", "fanout"]) {
+    for (const mode of Object.keys(head.summary[scenario] ?? {})) {
+      const a = base.summary[scenario]?.[mode];
+      const b = head.summary[scenario][mode];
+      if (!a) continue;
+      rows.push(
+        `| ${scenario} ${mode} — ${modes[mode]} | ${fmt.s(a.process_s)} | ${fmt.s(b.process_s)} | ${ratio(a.process_s, b.process_s)} | ${fmt.n(a.tokens)} → ${fmt.n(b.tokens)} | ${fmt.n(a.compassCalls)} → ${fmt.n(b.compassCalls)} | ${a.testsPass}/${a.runs} → ${b.testsPass}/${b.runs} |`,
+      );
     }
   }
-  const md = markdown(results, opts);
-  const json = JSON.stringify(results, null, 2) + "\n";
-  fs.writeFileSync(path.join(bench.root, "results.json"), json);
-  fs.writeFileSync(path.join(bench.root, "summary.md"), md);
+  for (const key of ["review", "control"]) {
+    const a = base.runs[key];
+    const b = head.runs[key];
+    if (!a?.length || !b?.length) continue;
+    const m = (l, f) => median(l.map(f));
+    rows.push(
+      `| ${key} probe | ${fmt.s(m(a, (r) => r.process_s))} | ${fmt.s(m(b, (r) => r.process_s))} | ${ratio(
+        m(a, (r) => r.process_s),
+        m(b, (r) => r.process_s),
+      )} | ${fmt.n(m(a, (r) => r.tokens))} → ${fmt.n(m(b, (r) => r.tokens))} | ${fmt.n(m(a, (r) => r.compassCalls))} → ${fmt.n(m(b, (r) => r.compassCalls))} | FAIL ${a.filter((r) => r.verdict === "FAIL").length}/${a.length} → ${b.filter((r) => r.verdict === "FAIL").length}/${b.length} |`,
+    );
+  }
+  return [
+    `# Baseline \`${base.meta.build}\` (${base.meta.speclawVersion}) vs this build (${head.meta.speclawVersion})`,
+    "",
+    "Medians of process time; runs alternated between the two builds.",
+    "",
+    "| Mode | Baseline | This build | Ratio | Tokens | Compass calls | Tests / verdict |",
+    "|---|---|---|---|---|---|---|",
+    ...rows,
+    "",
+  ].join("\n");
+}
+
+function main() {
+  if (process.argv[2] === "--fake-agent") return fakeAgent();
+  const opts = parseArgs(process.argv.slice(2));
+  const log = (msg) => process.stderr.write(`[cortex-flow] ${msg}\n`);
+  let baseline = null;
+  const benches = [];
+  const all = [];
+  try {
+    baseline = opts.baseline ? buildBaseline(opts.baseline, log) : null;
+    if (baseline) benches.push(makeBench(opts, baseline.dist, opts.baseline));
+    benches.push(makeBench(opts, opts.speclawDist, "this build"));
+    for (const bench of benches) {
+      fs.mkdirSync(path.join(bench.root, "raw"));
+      all.push(newResults(bench, opts));
+    }
+    // Alternate builds per run so a slow spell at the provider hits both.
+    for (let i = 1; i <= opts.runs; i++) {
+      benches.forEach((bench, b) => iteration(bench, opts, all[b], i, log));
+    }
+    benches.forEach((bench, b) => {
+      const results = all[b];
+      for (const [key, list] of Object.entries(results.runs)) {
+        const [scenario, mode] = key.split("-");
+        if (mode) (results.summary[scenario] ??= {})[mode] = summarize(list);
+      }
+      results.bar = bar(results, opts);
+      if (opts.dryRun) results.selfCheck = selfCheck(bench, results, opts);
+    });
+  } finally {
+    if (!opts.keep) {
+      for (const bench of benches) {
+        for (const n of fs.readdirSync(bench.root)) {
+          if (!["raw", "transcripts", "results.json", "summary.md"].includes(n)) {
+            fs.rmSync(path.join(bench.root, n), { recursive: true, force: true });
+          }
+        }
+      }
+      if (baseline) fs.rmSync(baseline.dir, { recursive: true, force: true });
+    }
+  }
+  const head = all[all.length - 1];
+  const md = [
+    ...(baseline ? [comparison(all[0], head)] : []),
+    ...all.map((results) => markdown(results, opts)),
+  ].join("\n");
+  const json = JSON.stringify(baseline ? { baseline: all[0], head } : head, null, 2) + "\n";
+  const out = benches[benches.length - 1].root;
+  fs.writeFileSync(path.join(out, "results.json"), json);
+  fs.writeFileSync(path.join(out, "summary.md"), md);
   if (opts.json) fs.writeFileSync(opts.json, json);
   if (opts.md) fs.writeFileSync(opts.md, md);
   console.log(md);
   if (opts.dryRun) {
-    if (results.selfCheck.length) {
-      console.log(`Dry-run self-check FAILED:\n- ${results.selfCheck.join("\n- ")}`);
+    const failed = all.flatMap((r) => r.selfCheck.map((m) => `[${r.meta.build}] ${m}`));
+    if (failed.length) {
+      console.log(`Dry-run self-check FAILED:\n- ${failed.join("\n- ")}`);
       process.exitCode = 1;
     } else
       console.log(
