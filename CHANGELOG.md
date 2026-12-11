@@ -5,6 +5,26 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.7] — 2026-12-11
+
+### Added
+
+- Hook profiles. Every hook speclaw installs has a stable id
+  ([`docs/hooks.md`](docs/hooks.md)); `hooks: { profile: minimal }` in
+  `lawbook/config.yaml` keeps enforcement and evidence (laws, the stop's ship,
+  the index) and drops the advisory messages, and `hooks.disabled: [ids]`
+  turns single hooks off. A hook that is off is not installed on `init` /
+  `update`. `SPECLAW_HOOK_PROFILE` and `SPECLAW_DISABLED_HOOKS` override the
+  file for one session, without `update`. `speclaw doctor` shows the active
+  profile and warns on unknown names or on `bloqueo` laws with `pre:laws` off.
+
+### Changed
+
+- The test-run nudge reads only the last 64 KB of a command's output.
+- A `deps` / `graph` law whose pattern has a nested quantifier (`(a+)+`) or is
+  longer than 512 characters is rejected when the law manifest is built: it
+  could backtrack catastrophically over every edge of the index.
+
 ## [2.1.6] — 2026-12-11
 
 ### Fixed
