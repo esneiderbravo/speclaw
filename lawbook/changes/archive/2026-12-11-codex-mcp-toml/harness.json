@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "codex-mcp-toml",
-  "stage": "implementing",
+  "stage": "done",
   "level": 2,
   "iteration": 1,
   "maxRework": 3,
   "verdicts": {
-    "review": "FAIL",
-    "test": null
+    "review": "PASS",
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -45,6 +45,34 @@
       "to": "implementing",
       "op": "rework",
       "note": "Review FAIL: re-pin deleted user comment lines after our table"
+    },
+    {
+      "at": "2026-12-11T13:42:28.102Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: key-line rewrite, CRLF, custom spellings, literal trust_level; red-first for the rework; 454/454"
+    },
+    {
+      "at": "2026-12-11T13:43:44.038Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS"
+    },
+    {
+      "at": "2026-12-11T13:43:44.362Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-11: check/build exit 0, affected 454/454, red-first in backend.md; discovery Codex needs-trust; Codex e2e via init config"
+    },
+    {
+      "at": "2026-12-11T13:43:45.014Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }

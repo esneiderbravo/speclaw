@@ -6,9 +6,9 @@
 
 | Check | Result | Time |
 |-------|--------|------|
-| `npm run check` | pass | 5.1 s |
-| `npm run build` | pass | 1.8 s |
-| `npm test` (full suite: global file matched (package-lock.json, package.json)) | pass | 49.5 s |
+| `npm run check` | pass | 5.2 s |
+| `npm run build` | pass | 1.7 s |
+| `npm test` (full suite: global file matched (package-lock.json, package.json)) | pass | 49.6 s |
 
 ## Files changed
 
@@ -51,18 +51,18 @@ copy-assets: copied assets for 3 module(s)
 ### `npm test`
 
 ```text
-✔ pkgVersion returns a semver-shaped string (0.135792ms)
-✔ pkgVersion is cached (stable across calls) (0.06ms)
-✔ viewer HTML draws on the ink tokens (0.477708ms)
-✔ viewer HTML carries no retired color (0.514208ms)
-ℹ tests 1121
+✔ pkgVersion returns a semver-shaped string (0.139417ms)
+✔ pkgVersion is cached (stable across calls) (0.063375ms)
+✔ viewer HTML draws on the ink tokens (0.458375ms)
+✔ viewer HTML carries no retired color (0.497ms)
+ℹ tests 1124
 ℹ suites 0
-ℹ pass 1121
+ℹ pass 1124
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 46881.998708
+ℹ duration_ms 47018.375917
 ```
 
 ## Pre-existing failures
