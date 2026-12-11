@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) |
 | Build | `npm run build` | pass (exit 0) |
-| Affected tests | `speclaw affected-tests --file src/shared/agents.ts …` (+ `test/unit/agent-trust.test.ts`) | pass — 451/451, 0 failed, 0 skipped |
+| Affected tests | `speclaw affected-tests --file src/shared/agents.ts …` (+ `test/unit/agent-trust.test.ts`) | pass — 454/454, 0 failed, 0 skipped |
 | Discovery probe | `node scripts/bench/agent-discovery.mjs` | exit 0 — Claude listed, Cursor listed, Codex **needs-trust** (was **missing**), Copilot needs-trust |
 
 The full suite runs at the stop and in CI.
@@ -40,9 +40,22 @@ trusted", with `src/shared/agents.ts` and `doctor.ts` stashed:
 
 After the fix: all green (above).
 
+### Rework 1 (review FAIL: a re-pin deleted the user's comment lines)
+
+The three new tests on the reviewed `mcp-toml.ts` (committed version), then green with the rework:
+
+```text
+✖ re-pinning the codex table keeps comments, blank lines and CRLF line endings (5.818625ms)
+✖ speclaw spelled another way in codex TOML is the user's, never a second table (3.379875ms)
+✖ a speclaw key inside another table does not block registering the codex server (3.089875ms)
+ℹ tests 3
+ℹ pass 0
+ℹ fail 3
+```
+
 ## Tests added / updated
 
-- `test/unit/agents.test.ts` — 4 Codex tests (TOML written, merge keeps the user's file and
+- `test/unit/agents.test.ts` — 7 Codex tests (rework 1: comments/blank lines/CRLF survive a re-pin; quoted, inline and dotted `speclaw` are the user's; a `speclaw` key in another table does not block) (TOML written, merge keeps the user's file and
   re-pins, custom entry kept, legacy `.codex/mcp.json` removed only when it is speclaw's alone).
 - `test/unit/agent-trust.test.ts` (new) — Codex `trust_level` (quoted/literal keys, realpath,
   "untrusted" ≠ trusted), Copilot `trustedFolders` (ancestor yes, prefix sibling no, bad JSON → null).

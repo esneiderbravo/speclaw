@@ -14,10 +14,23 @@ table) or appends it after a blank line. Every other byte of the file is the use
 Decision: no TOML library. A full parser and serializer would re-format the user's file on write;
 a textual edit of a table we own cannot.
 
+Rework 1: a re-pin rewrites only the `command =` and `args =` lines in place — header, comments
+(between or after the keys), blank lines and the file's line ending (`\r\n` kept) are untouched.
+Quoted (`[mcp_servers."speclaw"]`), inline (`mcp_servers = { speclaw = … }`, `speclaw = {…}`
+under `[mcp_servers]`) and dotted root keys are the user's: speclaw never adds a second table
+beside them. A `speclaw` key inside an unrelated table is not a definition.
+
 ## Same rules as JSON
 
 Missing → write pinned; stock npx launcher pinned elsewhere or unpinned → re-pin; same pin → skip;
 custom → keep. `isStockMcpEntry` is shared between both formats.
+
+## `.gitignore`
+
+`.codex/config.toml` is added to `.gitignore` like every agent MCP file speclaw writes (per-developer
+wiring, re-pinned by `update`). A team that commits its own `.codex/config.toml` keeps it tracked —
+`.gitignore` does not untrack a file — and speclaw's table then lands in that committed file; such a
+team can keep a custom `speclaw` entry, which speclaw leaves alone.
 
 ## Trust is read, never written
 

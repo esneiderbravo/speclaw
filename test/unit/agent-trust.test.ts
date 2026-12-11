@@ -32,6 +32,8 @@ test("codexTrusted needs trusted, not any trust_level", (t) => {
   const project = fs.realpathSync(tmpRepo(t));
   write(home, "config.toml", `[projects.'${project}']\ntrust_level = "untrusted"\n`);
   assert.equal(codexTrusted(project, { CODEX_HOME: home }), false);
+  write(home, "config.toml", `[projects.'${project}']\ntrust_level = 'trusted'\n`);
+  assert.equal(codexTrusted(project, { CODEX_HOME: home }), true, "a TOML literal string");
 });
 
 // Covers: req~agent-trust-read-only~1

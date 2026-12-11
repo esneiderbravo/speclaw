@@ -46,7 +46,7 @@ export function codexTrusted(
     const dir = m[1] !== undefined ? (JSON.parse(`"${m[1]}"`) as string) : m[2]!;
     if (!wanted.has(dir)) continue;
     for (let j = i + 1; j < lines.length && !/^\s*\[/.test(lines[j]!); j++) {
-      if (/^\s*trust_level\s*=\s*"trusted"\s*(#.*)?$/.test(lines[j]!)) return true;
+      if (/^\s*trust_level\s*=\s*(?:"trusted"|'trusted')\s*(#.*)?$/.test(lines[j]!)) return true;
     }
   }
   return false;

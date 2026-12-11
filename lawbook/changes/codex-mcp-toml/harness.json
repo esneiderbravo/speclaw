@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "change": "codex-mcp-toml",
+  "stage": "implementing",
+  "level": 2,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "FAIL",
+    "test": null
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-11T13:38:47.603Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: discovery probe missing, codex mcp list, root cause writeMcpConfig JSON-only"
+    },
+    {
+      "at": "2026-12-11T13:38:47.922Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "bugfix/design/spec; TOML writer, legacy cleanup, doctor trust; red-first; 451/451"
+    },
+    {
+      "at": "2026-12-11T13:38:48.236Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "bugfix/design/spec; TOML writer, legacy cleanup, doctor trust; red-first; 451/451"
+    },
+    {
+      "at": "2026-12-11T13:38:48.556Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "bugfix/design/spec; TOML writer, legacy cleanup, doctor trust; red-first; 451/451"
+    },
+    {
+      "at": "2026-12-11T13:40:55.916Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: re-pin deleted user comment lines after our table"
+    }
+  ]
+}

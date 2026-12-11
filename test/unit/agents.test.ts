@@ -262,3 +262,61 @@ test("the stale .codex/mcp.json an older speclaw wrote is removed; a user's is k
   configureAgent(other, "codex", emptyReport());
   assert.equal(read(other, ".codex/mcp.json"), mine);
 });
+
+// Covers: req~codex-mcp-toml~1
+test("re-pinning the codex table keeps comments, blank lines and CRLF line endings", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  const before = [
+    "# team settings",
+    "[mcp_servers.speclaw] # added by speclaw",
+    'command = "npx"',
+    "# pinned by speclaw update",
+    `args = ["-y", "${pkgName()}@0.0.1", "mcp"]`,
+    "",
+    "# my other server",
+    "[mcp_servers.other]",
+    'command = "other"',
+    "",
+  ];
+  write(root, ".codex/config.toml", before.join("\r\n"));
+  configureAgent(root, "codex", emptyReport());
+  const after = read(root, ".codex/config.toml");
+  assert.equal(
+    after,
+    before
+      .map((l) =>
+        l.startsWith("args =") ? `args = ${JSON.stringify(PINNED()).replace(/","/g, '", "')}` : l,
+      )
+      .join("\r\n"),
+  );
+});
+
+// Covers: req~codex-mcp-toml~1
+test("speclaw spelled another way in codex TOML is the user's, never a second table", (t) => {
+  for (const custom of [
+    '[mcp_servers."speclaw"]\ncommand = "npx"\nargs = ["-y", "x", "mcp"]\n',
+    'mcp_servers = { speclaw = { command = "npx", args = ["mcp"] } }\n',
+    '[mcp_servers]\nspeclaw = { command = "npx", args = ["mcp"] }\n',
+    'mcp_servers.speclaw.command = "npx"\n',
+  ]) {
+    const root = tmpRepo(t);
+    seedAiSpecs(root);
+    write(root, ".codex/config.toml", custom);
+    const report = emptyReport();
+    configureAgent(root, "codex", report);
+    assert.equal(read(root, ".codex/config.toml"), custom, custom);
+    assert.ok(
+      report.skipped.some((s) => s.includes("custom speclaw entry kept")),
+      custom,
+    );
+  }
+});
+
+test("a speclaw key inside another table does not block registering the codex server", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  write(root, ".codex/config.toml", "[profiles.work]\nspeclaw = true\n");
+  configureAgent(root, "codex", emptyReport());
+  assert.match(read(root, ".codex/config.toml"), /^\[mcp_servers\.speclaw\]$/m);
+});

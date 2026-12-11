@@ -379,7 +379,7 @@ async function mcpCheckAsync(projectPath: string, agentId: string): Promise<Doct
         title,
         status: "warn",
         value: tools.length,
-        detail: `${agent.mcpFile} configured, but the project is not trusted yet`,
+        detail: `${agent.mcpFile} configured, but ${agentId === "codex" ? "Codex" : "GitHub Copilot CLI"} does not trust the project yet`,
         remedy: gap,
       };
     }

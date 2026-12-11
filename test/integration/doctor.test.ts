@@ -107,7 +107,7 @@ test("doctor checks Codex's TOML entry and warns until the project is trusted", 
   assert.equal(untrusted.status, "warn");
   assert.match(
     untrusted.detail ?? "",
-    /\.codex\/config\.toml configured, but the project is not trusted/,
+    /\.codex\/config\.toml configured, but Codex does not trust the project yet/,
   );
   assert.match(untrusted.remedy ?? "", /run `codex` here and trust it/);
 
