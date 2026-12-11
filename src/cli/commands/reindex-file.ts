@@ -3,6 +3,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { helpFor } from "../lib/help.js";
 import { realPathOf } from "../../shared/paths.js";
+import { hookEnabled } from "../../modules/foundation/hook-profile.js";
 
 /** Hook payloads are small JSON objects; anything larger is not one. */
 const MAX_PAYLOAD_BYTES = 1024 * 1024;
@@ -103,6 +104,7 @@ export async function runReindexFile(
   try {
     const paths = reindexPathArgs(args);
     const hasIndex = (): boolean => fs.existsSync(path.join(cwd, ".speclaw", "index.db"));
+    if (paths.length === 0 && !hookEnabled(cwd, "post:reindex")) return;
     if (paths.length > 0) {
       if (!hasIndex()) return;
       const { indexFiles } = await import("../../modules/compass/indexer.js");

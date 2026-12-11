@@ -183,16 +183,26 @@ function hash(text: string): string {
  * exit was masked (`npm test | tail`) still shows failing lines in its output,
  * or a non-zero `exit_code` when the agent reports one.
  */
+/**
+ * The most of a tool's output a nudge reads: the tail, where test runners print
+ * their summary. A multi-megabyte log would otherwise be scanned on every call.
+ */
+const MAX_OUTPUT = 64 * 1024;
+const tail = (s: string | null): string | null =>
+  s && s.length > MAX_OUTPUT ? s.slice(-MAX_OUTPUT) : s;
+
 function testFailure(event: string, payload: Record<string, unknown>): string | null {
   if (event === "PostToolUseFailure") {
     // An interrupted run (the user stopped it) is not a failing test.
     if (payload.is_interrupt === true || payload.is_interrupt === "true") return null;
-    return usable(payload.error) ?? "test command failed";
+    return tail(usable(payload.error)) ?? "test command failed";
   }
   const response = (payload.tool_response ?? payload.toolResponse) as
     Record<string, unknown> | undefined;
   if (!response || typeof response !== "object") return null;
-  const out = [usable(response.stdout), usable(response.stderr)].filter(Boolean).join("\n");
+  const out = [tail(usable(response.stdout)), tail(usable(response.stderr))]
+    .filter(Boolean)
+    .join("\n");
   const line = out ? failureLine(out) : null;
   if (line) return line;
   const code = Number(usable(String(response.exit_code ?? response.exitCode ?? "")) ?? 0);
@@ -220,7 +230,7 @@ function recordPassingRun(
     Record<string, unknown> | undefined;
   const out =
     response && typeof response === "object"
-      ? [usable(response.stdout), usable(response.stderr)].filter(Boolean).join("\n")
+      ? [tail(usable(response.stdout)), tail(usable(response.stderr))].filter(Boolean).join("\n")
       : "";
   if (/\|/.test(command.replace(/\|\|/g, "")) && !ZERO_FAIL.test(out)) return;
   recordGreenRun(projectPath, command, out);

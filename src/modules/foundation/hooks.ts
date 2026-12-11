@@ -4,6 +4,7 @@ import { AgentDef, agentById } from "../../shared/agents.js";
 import { InstallReport, sha256 } from "../../shared/install.js";
 import { CheckEvent } from "./check.js";
 import { LawManifest, Law, globError, hasBackend } from "./laws.js";
+import { HookId, hookSettings } from "./hook-profile.js";
 
 // The hook compiler: it turns declared laws into agent hook entries, adds the
 // session-start index refresh, and merges both into an agent's settings by
@@ -317,7 +318,12 @@ export interface CompiledHooks {
  * @param manifest - The project's law manifest.
  * @returns The per-event hook groups and the list of laws rejected for bad globs.
  */
-export function compileHooks(manifest: LawManifest): CompiledHooks {
+export function compileHooks(
+  manifest: LawManifest,
+  enabled: ReadonlySet<HookId> | ((id: HookId) => boolean) = () => true,
+): CompiledHooks {
+  const on = (id: HookId): boolean =>
+    typeof enabled === "function" ? enabled(id) : enabled.has(id);
   const invalid: CompiledHooks["invalid"] = [];
   const valid: Law[] = [];
   for (const law of manifest.laws) {
@@ -330,36 +336,48 @@ export function compileHooks(manifest: LawManifest): CompiledHooks {
   const hasBloqueo = valid.some((l) => l.enforcement === "bloqueo" && hasBackend(l));
   const hasFeedback = valid.some((l) => l.enforcement === "feedback" && hasBackend(l));
   const hasGate = valid.some((l) => l.enforcement === "gate");
-  if (hasBloqueo)
+  // Covers: req~hook-profiles~1
+  if (hasBloqueo && on("pre:laws"))
     byEvent.PreToolUse = [{ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] }];
-  // The Compass-first nudge entry is always present, laws or not.
-  byEvent.PostToolUse = [{ matcher: NUDGE_MATCHER, hooks: [{ ...NUDGE_HOOK }] }];
-  if (hasFeedback)
-    byEvent.PostToolUse.unshift({ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] });
-  // Always present: edits learn what their change's level owes in the same turn.
-  byEvent.PostToolUse.push({ matcher: MUTATION_MATCHER, hooks: [{ ...DOC_HINT_HOOK }] });
+  const post: HookGroup<SpeclawHook | SpeclawCommandHook>[] = [];
+  if (hasFeedback && on("post:laws"))
+    post.push({ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] });
+  // The Compass-first nudge group, laws or not. It also records the agent's
+  // green test runs, which the stop reuses: it stays while either needs it.
+  if (on("post:compass-nudge") || on("stop:ship"))
+    post.push({ matcher: NUDGE_MATCHER, hooks: [{ ...NUDGE_HOOK }] });
+  // Edits learn what their change's level owes in the same turn.
+  if (on("post:doc-hint")) post.push({ matcher: MUTATION_MATCHER, hooks: [{ ...DOC_HINT_HOOK }] });
   // Covers: req~edit-reindex-hook~1
   // Its own group, never folded into the feedback `mcp_tool` group, and only
   // the keys the agent's hook schema defines (no `async`).
-  byEvent.PostToolUse.push({
-    matcher: MUTATION_MATCHER,
-    hooks: [{ type: "command", command: REINDEX_FILE_COMMAND, timeout: REINDEX_TIMEOUT_SECONDS }],
-  });
+  if (on("post:reindex"))
+    post.push({
+      matcher: MUTATION_MATCHER,
+      hooks: [{ type: "command", command: REINDEX_FILE_COMMAND, timeout: REINDEX_TIMEOUT_SECONDS }],
+    });
+  if (post.length) byEvent.PostToolUse = post;
   // A failed Bash test run learns where to start investigating.
-  byEvent.PostToolUseFailure = [{ matcher: FAILURE_MATCHER, hooks: [{ ...FAILURE_HOOK }] }];
-  if (hasGate) byEvent.Stop = [{ hooks: [{ ...SPECLAW_HOOK }] }];
+  if (on("failure:test-nudge"))
+    byEvent.PostToolUseFailure = [{ matcher: FAILURE_MATCHER, hooks: [{ ...FAILURE_HOOK }] }];
+  if (hasGate && on("stop:laws")) byEvent.Stop = [{ hooks: [{ ...SPECLAW_HOOK }] }];
   // Covers: req~ship-on-stop-hook~1
-  (byEvent.Stop ??= []).push({
-    hooks: [{ type: "command", command: SHIP_ON_STOP_COMMAND, timeout: SHIP_ON_STOP_TIMEOUT }],
-  });
-  if (valid.length > 0) byEvent.InstructionsLoaded = [{ hooks: [{ ...SPECLAW_HOOK }] }];
+  if (on("stop:ship"))
+    (byEvent.Stop ??= []).push({
+      hooks: [{ type: "command", command: SHIP_ON_STOP_COMMAND, timeout: SHIP_ON_STOP_TIMEOUT }],
+    });
+  if (valid.length > 0 && on("instructions:coverage"))
+    byEvent.InstructionsLoaded = [{ hooks: [{ ...SPECLAW_HOOK }] }];
   // Covers: req~session-start-hook~1
-  byEvent.SessionStart = [
-    {
-      matcher: SESSION_START_MATCHER,
-      hooks: [{ type: "command", command: SESSION_START_COMMAND, timeout: SESSION_START_TIMEOUT }],
-    },
-  ];
+  if (on("session:reindex"))
+    byEvent.SessionStart = [
+      {
+        matcher: SESSION_START_MATCHER,
+        hooks: [
+          { type: "command", command: SESSION_START_COMMAND, timeout: SESSION_START_TIMEOUT },
+        ],
+      },
+    ];
 
   return { byEvent, invalid };
 }
@@ -488,7 +506,7 @@ export function installHooks(
   report: InstallReport,
   opts: { baselines?: Record<string, string>; backup?: boolean; record?: Record<string, string> },
 ): HookInstallResult {
-  const { byEvent, invalid } = compileHooks(manifest);
+  const { byEvent, invalid } = compileHooks(manifest, hookSettings(projectPath).enabled);
   const hooked: string[] = [];
   const unhooked: string[] = [];
   for (const id of agentIds) {

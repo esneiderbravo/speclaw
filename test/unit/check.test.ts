@@ -7,6 +7,7 @@ import { checkAction, clearLawCache } from "../../src/modules/foundation/check.j
 import { writeLawManifest, type Law } from "../../src/modules/foundation/laws.js";
 import { compassNudge } from "../../src/modules/foundation/compass-nudge.js";
 import { writeIndexStats } from "../../src/shared/index-stats.js";
+import { readGreenRuns } from "../../src/shared/test-runs.js";
 import {
   COMPASS_CALL_LOG,
   readCompassCalls,
@@ -548,4 +549,36 @@ test("a quoted or escaped shell search pattern reaches the nudge clean", (t) => 
   write(root, "src/ship.ts", "export const a = 1;\n");
   const nudge = post(root, "Bash", { command: 'rg -n "noEmitOnError\\" src' }).nudge ?? "";
   assert.match(nudge, /compass_find "noEmitOnError"/);
+});
+
+// Covers: req~hook-profiles~1
+test("a law hook the settings disable allows at once, even while still installed", (t) => {
+  const root = project(t, [lawOf({ scope: ["**/.env"], enforcement: "bloqueo" })]);
+  write(root, "lawbook/config.yaml", "hooks:\n  disabled: [pre:laws]\n");
+  const r = checkAction({
+    projectPath: root,
+    event: "PreToolUse",
+    payload: { tool_input: { file_path: ".env" } },
+  });
+  assert.equal(r.verdict, "allow");
+  assert.deepEqual(r.evaluated, []);
+});
+
+// Covers: req~hook-profiles~1
+test("a silenced read nudge still records the green test run the stop reuses", (t) => {
+  const root = bare(t);
+  write(root, "lawbook/config.yaml", "hooks:\n  profile: minimal\n");
+  assert.equal(post(root, "Read", { file_path: "src/server.ts" }).nudge, undefined);
+  const r = checkAction({
+    projectPath: root,
+    event: "PostToolUse",
+    toolName: "Bash",
+    payload: {
+      tool_name: "Bash",
+      tool_input: { command: "npm test" },
+      tool_response: { stdout: "ℹ tests 3\nℹ pass 3\nℹ fail 0\n", stderr: "" },
+    },
+  });
+  assert.equal(r.nudge, undefined);
+  assert.equal(readGreenRuns(root).length, 1);
 });

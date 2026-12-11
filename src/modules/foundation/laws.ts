@@ -222,14 +222,31 @@ export function hasBatchBackend(law: Law): boolean {
   return BATCH_BACKENDS.includes(law.verification.kind);
 }
 
+/** Longest `from`/`to` pattern a law may carry. */
+const MAX_PATTERN = 512;
+
+/**
+ * A quantified group whose body is itself quantified — `(a+)+`, `(\w*)*`,
+ * `(x{1,9})+` — the shape behind catastrophic backtracking. JavaScript regexes
+ * cannot be timed out on the main thread, so such a pattern is refused before
+ * it ever runs against every edge of the index.
+ */
+const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*(?:[+*]|\{\d+,?\d*\})\)(?:[+*]|\{\d+,?\d*\})/;
+
 /**
  * Validate a regular expression without using it, so manifest generation and
- * `doctor` can fail loudly on a malformed `from`/`to` pattern.
+ * `doctor` can fail loudly on a malformed — or catastrophic — `from`/`to`
+ * pattern.
  *
  * @param pattern - A regular-expression source string.
- * @returns An error message if the pattern does not compile, else null.
+ * @returns An error message if the pattern does not compile or could
+ *   backtrack catastrophically, else null.
  */
 export function regexError(pattern: string): string | null {
+  // Covers: req~law-regex-safe~1
+  if (pattern.length > MAX_PATTERN) return `pattern longer than ${MAX_PATTERN} characters`;
+  if (NESTED_QUANTIFIER.test(pattern))
+    return "nested quantifier (e.g. `(a+)+`) can backtrack catastrophically — unroll it";
   try {
     new RegExp(pattern);
     return null;

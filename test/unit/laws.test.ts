@@ -230,3 +230,12 @@ test("seed-laws does not import laws.ts", () => {
   const src = fs.readFileSync(path.join("src", "modules", "foundation", "seed-laws.ts"), "utf8");
   assert.doesNotMatch(src, /from ["']\.\/laws\.js["']/);
 });
+
+// Covers: req~law-regex-safe~1
+test("regexError refuses nested quantifiers and overlong patterns", () => {
+  for (const bad of ["(a+)+$", "^(\\w*)*x", "(ab{1,9})+", "(?:x+)*"])
+    assert.match(regexError(bad) ?? "", /nested quantifier/, bad);
+  assert.match(regexError("a".repeat(600)) ?? "", /longer than/);
+  for (const ok of ["^src/modules/([^/]+)/", "(a|b)+", "\\.(ts|tsx)$", "(a+)b"])
+    assert.equal(regexError(ok), null, ok);
+});

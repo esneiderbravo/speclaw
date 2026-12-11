@@ -1,3 +1,4 @@
+import { hookEnabled } from "../../modules/foundation/hook-profile.js";
 import {
   measureBranchDiff,
   shipOnStop,
@@ -20,6 +21,7 @@ import {
  */
 // Covers: req~ship-on-stop-hook~1
 export async function runShipOnStop(cwd: string = process.cwd()): Promise<void> {
+  if (!hookEnabled(cwd, "stop:ship")) return;
   const active = await stopHookActive();
   try {
     const out = shipOnStop(cwd);

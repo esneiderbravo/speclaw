@@ -119,3 +119,43 @@ test("doctor checks Codex's TOML entry and warns until the project is trusted", 
   assert.equal(trusted.status, "ok");
   assert.match(trusted.detail ?? "", /reachable/);
 });
+
+// Covers: req~hook-profiles~1
+test("doctor names the hook profile and warns when bloqueo laws lose pre:laws", async (t) => {
+  const root = tmpRepo(t);
+  scaffold(root, sampleProfile(), [], ["claude"]);
+  const hooksOf = async () =>
+    (await doctor(root, { offline: true })).sections
+      .flatMap((s) => s.checks)
+      .find((c) => c.id === "cfg.hooks")!;
+  const std = await hooksOf();
+  assert.equal(std.status, "ok");
+  assert.match(std.detail ?? "", /^standard profile \(default\), 10\/10 hooks$/);
+
+  writeLawManifest(root, {
+    version: 1,
+    laws: [
+      {
+        id: "law~no-env~1",
+        title: "No env",
+        severity: "error",
+        scope: ["**/.env"],
+        prose: "never write .env",
+        verification: { kind: "path" },
+        enforcement: "bloqueo",
+        source: { file: "LAWS.md" },
+      },
+    ],
+  });
+  const cfg = path.join(root, "lawbook", "config.yaml");
+  fs.mkdirSync(path.dirname(cfg), { recursive: true });
+  fs.writeFileSync(cfg, "hooks:\n  disabled: [pre:laws]\n");
+  const off = await hooksOf();
+  assert.equal(off.status, "warn");
+  assert.match(off.detail ?? "", /off: pre:laws; bloqueo laws are not enforced/);
+
+  fs.writeFileSync(cfg, "hooks:\n  disabled: [pre-laws]\n");
+  const typo = await hooksOf();
+  assert.equal(typo.status, "warn");
+  assert.match(typo.detail ?? "", /unknown: pre-laws/);
+});

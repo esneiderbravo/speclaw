@@ -14,6 +14,7 @@ import {
 } from "./laws.js";
 import { compassNudge, isNudgeEvent } from "./compass-nudge.js";
 import { testNudge } from "./test-nudge.js";
+import { HookId, hookSettings } from "./hook-profile.js";
 
 // The evaluator behind the `speclaw_check` tool and the `speclaw check` CLI. It
 // answers one question — "does this pending or completed action break a law?" —
@@ -85,6 +86,28 @@ export function withHint(result: CheckResult, hint: string): CheckResult {
     reason,
     hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: reason },
   };
+}
+
+/** The hook id of each law-evaluating event. */
+const LAW_HOOK: Record<CheckEvent, HookId> = {
+  PreToolUse: "pre:laws",
+  PostToolUse: "post:laws",
+  PostToolUseFailure: "failure:test-nudge",
+  Stop: "stop:laws",
+  InstructionsLoaded: "instructions:coverage",
+};
+
+/**
+ * Which hooks run, read once per call. Fails open: unreadable settings leave
+ * every hook on, so a broken config never silently drops enforcement.
+ */
+function enabledHooks(projectPath: string): (id: HookId) => boolean {
+  try {
+    const { enabled } = hookSettings(projectPath);
+    return (id) => enabled.has(id);
+  } catch {
+    return () => true;
+  }
 }
 
 /** Arguments accepted by {@link checkAction} and the `speclaw_check` tool. */
@@ -195,9 +218,16 @@ function recordContextCoverage(projectPath: string, laws: Law[], file: string | 
  */
 export function checkAction(args: CheckArgs): CheckResult {
   const start = performance.now();
+  const on = enabledHooks(args.projectPath);
+  const failure = args.event === "PostToolUseFailure";
   // Runs before the manifest load so the nudge works with no laws at all; it
-  // swallows its own errors and returns null.
-  const nudges = [compassNudge(args), testNudge(args)].filter((n): n is string => !!n);
+  // swallows its own errors and returns null. testNudge always runs: it also
+  // records the green test runs the stop reuses; only its message is gated.
+  const testMsg = testNudge(args);
+  const nudges = [
+    on("post:compass-nudge") ? compassNudge(args) : null,
+    testMsg && on(failure ? "failure:test-nudge" : "post:compass-nudge") ? testMsg : null,
+  ].filter((n): n is string => !!n);
   const nudge = nudges.length ? nudges.join("\n") : null;
   // The documentation-hint group never evaluates a law (see wantsDocHint).
   const docGroup = (args.payload as Record<string, unknown> | null)?.speclaw_hint === "doc";
@@ -220,6 +250,8 @@ export function checkAction(args: CheckArgs): CheckResult {
     if (isNudgeEvent(args) || docGroup || args.event === "PostToolUseFailure") {
       return done({ verdict: "allow", evaluated: [] });
     }
+    // A law hook the settings turned off (still installed until the next update).
+    if (!on(LAW_HOOK[args.event])) return done({ verdict: "allow", evaluated: [] });
 
     const laws = loadLaws(args.projectPath);
     if (!laws) {
