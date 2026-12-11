@@ -290,7 +290,8 @@ So `speclaw init` compiles your blocking laws into agent hooks: a law marked
 `bloqueo` is denied at the keystroke (`PreToolUse`), citing the law's id, text,
 and source. `speclaw check --dry-run --path <file>` previews what would block, and
 `speclaw doctor` reports how many of your laws actually reached the agent's
-context. Agents without hooks (Cursor, Codex) enforce the same laws in CI via
+context. Every hook has an id: pick a `minimal` profile or turn single hooks off in
+`lawbook/config.yaml` — see [`docs/hooks.md`](docs/hooks.md). Agents without hooks (Cursor, Codex) enforce the same laws in CI via
 `speclaw verify`. Digests in `speclaw.lock` catch silent edits to the rule files
 themselves (the *Rules File Backdoor*).
 
