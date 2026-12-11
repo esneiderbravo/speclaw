@@ -5,6 +5,20 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.6] — 2026-12-11
+
+### Fixed
+
+- Codex never saw speclaw's MCP server: speclaw wrote `.codex/mcp.json`, but
+  Codex reads MCP servers from TOML only. `init`, `agent add codex` and
+  `update` now write a `[mcp_servers.speclaw]` table into `.codex/config.toml`,
+  leaving every other line of that file as it was (a custom `speclaw` entry is
+  kept), and remove a `.codex/mcp.json` that holds only speclaw's own entry.
+- `speclaw doctor` reads each agent's MCP config in its own format and warns
+  when the agent will skip it: a Codex project that is not trusted yet, or a
+  folder not in GitHub Copilot CLI's `trustedFolders`. It only reads that
+  config; trusting the folder stays the user's step.
+
 ## [2.1.5] — 2026-12-10
 
 ### Added
