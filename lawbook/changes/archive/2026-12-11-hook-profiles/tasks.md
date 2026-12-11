@@ -20,4 +20,4 @@
 - [x] 2.4 Performance: `checkAction` main vs branch (`reports/performance.md`)
 - [x] 2.5 Docs: `docs/hooks.md`, README, CHANGELOG
 - [x] 2.6 Write the discipline reports under reports/
-- [ ] 2.7 Archive the change within the same PR
+- [x] 2.7 Archive the change within the same PR

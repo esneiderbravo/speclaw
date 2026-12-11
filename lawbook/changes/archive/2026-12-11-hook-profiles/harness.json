@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "hook-profiles",
-  "stage": "implementing",
+  "stage": "done",
   "level": 2,
   "iteration": 1,
   "maxRework": 3,
   "verdicts": {
-    "review": "FAIL",
-    "test": null
+    "review": "PASS",
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -45,6 +45,34 @@
       "to": "implementing",
       "op": "rework",
       "note": "Review FAIL: regex safety in manifest schema could drop all laws; spec said reject manifest"
+    },
+    {
+      "at": "2026-12-11T18:18:41.893Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: per-law unsafe-pattern skip in verify, block list, install ignores env, env-isolated tests; red-first; 501/501"
+    },
+    {
+      "at": "2026-12-11T18:20:01.186Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS"
+    },
+    {
+      "at": "2026-12-11T18:20:01.512Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-11: check/build exit 0, 501/501 affected (+verify, e2e), red-first for rework; perf +0.005ms; manual install 9→6"
+    },
+    {
+      "at": "2026-12-11T18:20:02.361Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }

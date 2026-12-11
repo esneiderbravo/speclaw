@@ -36,7 +36,7 @@ All in `tmpRepo` dirs; env is passed explicitly or set per CLI child.
 
 Packed build in a throwaway repo, `speclaw init --agents claude` (sandboxed `HOME`): 9 hook
 entries. `hooks:` / `  profile: minimal` appended to `lawbook/config.yaml` + `speclaw update`: 6, no `speclaw_hint` group;
-`speclaw doctor`: `✓ hooks  minimal profile (config), 6/10 hooks`. Back to `standard` + `update`:
+`speclaw doctor`: `✓ hooks  minimal profile (config), 6/10 hooks` (now printed as `6/10 hooks enabled`). Back to `standard` + `update`:
 9 again.
 
 ## Rework 1 (review FAIL)
