@@ -7,10 +7,10 @@ critical path.
 
 Needs: impl, utest
 
-WHEN speclaw installs or runs its hooks, the system SHALL honour a profile (`standard` by default, or `minimal`) and a list of disabled hook ids from `lawbook/config.yaml`, overridden by `SPECLAW_HOOK_PROFILE` and `SPECLAW_DISABLED_HOOKS`; a hook that is off SHALL NOT be installed on `init`/`update` and SHALL return without effect at runtime while still installed.
+WHEN speclaw installs its hooks, the system SHALL install only the hooks enabled by the profile (`standard` by default, or `minimal`) and disabled ids in `lawbook/config.yaml`, ignoring the environment; and WHEN an installed hook runs, it SHALL return without effect if that file or `SPECLAW_HOOK_PROFILE` / `SPECLAW_DISABLED_HOOKS` turn it off.
 
 #### Scenario: The minimal profile
-- Given `hooks: { profile: minimal }` in `lawbook/config.yaml`
+- Given `profile: minimal` under `hooks:` in `lawbook/config.yaml`
 - When `speclaw update` installs hooks
 - Then the law, ship, reindex and session hooks are installed and the documentation hint, failure nudge and coverage audit are not
 
@@ -33,9 +33,9 @@ WHEN speclaw installs or runs its hooks, the system SHALL honour a profile (`sta
 
 Needs: impl, utest
 
-WHEN a `deps` or `graph` law's `from`, `to` or `toNot` pattern has a quantified group whose body is itself quantified, or is longer than 512 characters, the system SHALL reject the law manifest with a message naming the law and the field.
+WHEN `speclaw verify` meets a `deps` or `graph` law whose `from`, `to` or `toNot` pattern has a quantified group whose body is itself quantified, or is longer than 512 characters, the system SHALL skip that law with reason `unsafe-pattern` naming the field, run every other law, and SHALL NOT invalidate the law manifest.
 
 #### Scenario: A catastrophic pattern
-- Given a `deps` law whose `from` is `(a+)+$`
-- When the law manifest is built
-- Then it is rejected as a nested quantifier that can backtrack catastrophically
+- Given a `deps` law whose `from` is `^(src/+)+x` among three other laws
+- When `speclaw verify` runs
+- Then that law is skipped as `unsafe-pattern` (`from: nested quantifier…`) and the three others are evaluated

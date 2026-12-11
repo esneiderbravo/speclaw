@@ -19,6 +19,10 @@ import { registerFoundation } from "../../src/modules/foundation/register.js";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+// A developer's own hook overrides must not change what these tests see.
+delete process.env.SPECLAW_HOOK_PROFILE;
+delete process.env.SPECLAW_DISABLED_HOOKS;
+
 const lawOf = (over: Partial<Law> = {}): Law => ({
   id: "law~x~1",
   title: "X",
@@ -581,4 +585,23 @@ test("a silenced read nudge still records the green test run the stop reuses", (
   });
   assert.equal(r.nudge, undefined);
   assert.equal(readGreenRuns(root).length, 1);
+});
+
+// Covers: req~law-regex-safe~1
+test("a manifest with an unsafe deps pattern still loads and blocks by its path laws", (t) => {
+  const root = project(t, [
+    lawOf({ id: "law~no-env~1", scope: ["**/.env"], enforcement: "bloqueo" }),
+    lawOf({
+      id: "law~unsafe~1",
+      enforcement: "gate",
+      verification: { kind: "deps", rule: { from: "^(src/+)+x", to: "^src/" } },
+    }),
+  ]);
+  const r = checkAction({
+    projectPath: root,
+    event: "PreToolUse",
+    payload: { tool_input: { file_path: ".env" } },
+  });
+  assert.equal(r.verdict, "deny");
+  assert.equal(r.diagnostic, undefined);
 });

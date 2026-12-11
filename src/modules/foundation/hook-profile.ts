@@ -103,6 +103,7 @@ function readConfig(projectPath: string): HooksConfig {
 function parseHooksBlock(text: string): HooksConfig {
   const out: HooksConfig = {};
   let inHooks = false;
+  let inDisabled = false;
   for (const line of text.split(/\r?\n/)) {
     if (/^hooks:\s*(#.*)?$/.test(line)) {
       inHooks = true;
@@ -110,6 +111,13 @@ function parseHooksBlock(text: string): HooksConfig {
     }
     if (inHooks && /^\S/.test(line)) break;
     if (!inHooks) continue;
+    // `disabled:` as a block list (`  - post:doc-hint`).
+    const item = /^\s+-\s*["']?([\w:-]+)["']?\s*(#.*)?$/.exec(line);
+    if (inDisabled && item) {
+      (out.disabled ??= []).push(item[1]!);
+      continue;
+    }
+    inDisabled = /^\s+disabled:\s*(#.*)?$/.test(line);
     const p = /^\s+profile:\s*["']?([\w-]+)["']?\s*(#.*)?$/.exec(line);
     if (p) out.profile = p[1];
     const d = /^\s+disabled:\s*\[(.*)\]\s*(#.*)?$/.exec(line);
@@ -180,5 +188,18 @@ export function hookEnabled(
     return hookSettings(projectPath, env).enabled.has(id);
   } catch {
     return true;
+  }
+}
+
+/**
+ * The hooks to install: the config file only, never the environment — an
+ * override meant for one session must not be written into the agent's
+ * settings by an `update` run inside it. Fails open to every hook.
+ */
+export function installedHookIds(projectPath: string): Set<HookId> {
+  try {
+    return hookSettings(projectPath, {}).enabled;
+  } catch {
+    return new Set(HOOK_IDS);
   }
 }

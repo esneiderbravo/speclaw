@@ -16,15 +16,19 @@
 
 1. Every hook speclaw installs has a stable id (`docs/hooks.md`). Profiles: `standard` (default,
    everything) and `minimal` (laws, the stop's ship, the index — no advisory context).
-2. `lawbook/config.yaml` `hooks: { profile, disabled: [ids] }` decides what `init`/`update`
+2. `lawbook/config.yaml` (`hooks:` → `profile:`, `disabled:` list) decides what `init`/`update`
    install: a hook that is off is not installed. `SPECLAW_HOOK_PROFILE` and
-   `SPECLAW_DISABLED_HOOKS` override it per session, at runtime, without `update`.
+   `SPECLAW_DISABLED_HOOKS` turn installed hooks off per session, at runtime, without `update`;
+   they never change what is installed.
 3. The read-nudge group stays installed but silent while `stop:ship` is on, because it records
    the green test runs the stop reuses (dropping it would make the stop slower).
 4. `doctor` shows the profile and its source; warns on unknown names (ignored, never fatal) and
    when `bloqueo` laws exist with `pre:laws` off.
 5. The test-run nudge reads only the last 64 KB of a tool's output. A law regex with a nested
-   quantifier, or longer than 512 characters, is rejected when the manifest is built.
+   quantifier, or longer than 512 characters, is skipped by `speclaw verify` with reason
+   `unsafe-pattern`; the other laws still run. (Not a manifest-schema error: a manifest that
+   fails validation is dropped whole and the hot path fails open — one bad pattern would turn
+   every law off.)
 
 `strict` is left out: there is nothing concrete to make stricter yet, and an empty name is worse
 than none.

@@ -10,7 +10,7 @@
 - [x] 1.2 `compileHooks` installs only enabled hooks; the read-nudge group stays while `stop:ship` needs its green-run records
 - [x] 1.3 Runtime gates: `checkAction` (law events, nudges, failure nudge), doc hint in the MCP handler, `session-start` / `reindex-file` (hook mode) / `ship-on-stop` commands
 - [x] 1.4 `doctor`: `cfg.hooks` shows profile, source, disabled ids; warns on unknown names and on `bloqueo` laws without `pre:laws`
-- [x] 1.5 Hardening: test-run nudge reads the last 64 KB; `regexError` rejects nested quantifiers and patterns over 512 characters
+- [x] 1.5 Hardening: test-run nudge reads the last 64 KB; `speclaw verify` skips a law whose pattern has a nested quantifier or is over 512 characters (`unsafe-pattern`), the manifest stays valid
 
 ## 2. Verification
 

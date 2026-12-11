@@ -227,26 +227,63 @@ const MAX_PATTERN = 512;
 
 /**
  * A quantified group whose body is itself quantified — `(a+)+`, `(\w*)*`,
- * `(x{1,9})+` — the shape behind catastrophic backtracking. JavaScript regexes
+ * `(x{1,9})+` — the shape behind catastrophic backtracking. An exact count
+ * (`{2}`) is not a quantifier here: it cannot blow up. JavaScript regexes
  * cannot be timed out on the main thread, so such a pattern is refused before
  * it ever runs against every edge of the index.
  */
-const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*(?:[+*]|\{\d+,?\d*\})\)(?:[+*]|\{\d+,?\d*\})/;
+const NESTED_QUANTIFIER = /\((?:[^()\\]|\\.)*(?:[+*]|\{\d+,\d*\})\)(?:[+*]|\{\d+,\d*\})/;
 
 /**
- * Validate a regular expression without using it, so manifest generation and
- * `doctor` can fail loudly on a malformed — or catastrophic — `from`/`to`
- * pattern.
+ * Why a pattern is unsafe to run over every edge of the index, or null.
+ * Checked per law by `speclaw verify` (which skips only that law) rather than
+ * in the manifest schema: a manifest that fails validation is dropped whole,
+ * and the hot path then fails open — one bad pattern would turn every law off.
  *
  * @param pattern - A regular-expression source string.
- * @returns An error message if the pattern does not compile or could
- *   backtrack catastrophically, else null.
  */
-export function regexError(pattern: string): string | null {
+export function unsafeRegex(pattern: string): string | null {
   // Covers: req~law-regex-safe~1
   if (pattern.length > MAX_PATTERN) return `pattern longer than ${MAX_PATTERN} characters`;
   if (NESTED_QUANTIFIER.test(pattern))
     return "nested quantifier (e.g. `(a+)+`) can backtrack catastrophically — unroll it";
+  return null;
+}
+
+/**
+ * The first unsafe `from`/`to`/`toNot` pattern of a `deps` or `graph` law, as
+ * `<field>: <why>`, or null.
+ */
+export function lawUnsafePattern(law: Law): string | null {
+  const v = law.verification;
+  const fields: Array<[string, string | undefined]> =
+    v.kind === "deps"
+      ? [
+          ["from", v.rule.from],
+          ["to", v.rule.to],
+          ["toNot", v.rule.toNot],
+        ]
+      : v.kind === "graph"
+        ? [
+            ["from", v.rule.from],
+            ["to", v.rule.to],
+          ]
+        : [];
+  for (const [field, pattern] of fields) {
+    const why = pattern == null ? null : unsafeRegex(pattern);
+    if (why) return `${field}: ${why}`;
+  }
+  return null;
+}
+
+/**
+ * Validate a regular expression without using it, so manifest generation and
+ * `doctor` can fail loudly on a malformed `from`/`to` pattern.
+ *
+ * @param pattern - A regular-expression source string.
+ * @returns An error message if the pattern does not compile, else null.
+ */
+export function regexError(pattern: string): string | null {
   try {
     new RegExp(pattern);
     return null;

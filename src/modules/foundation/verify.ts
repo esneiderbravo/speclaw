@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { openDb, indexExists } from "../compass/db.js";
-import { hasBatchBackend, isActiveLaw, loadManifestForVerify } from "./laws.js";
+import { hasBatchBackend, isActiveLaw, lawUnsafePattern, loadManifestForVerify } from "./laws.js";
 import { runDepsLaw } from "./deps.js";
 import { runGraphLaw } from "./graph.js";
 import {
@@ -83,6 +83,11 @@ export function verifyLaws(args: VerifyArgs): VerifyReport {
     if (!hasBatchBackend(law)) return false;
     if (args.lawIds && !args.lawIds.includes(law.id)) return false;
     if (engines && !engines.includes(law.verification.kind as BatchEngine)) return false;
+    const unsafe = lawUnsafePattern(law);
+    if (unsafe) {
+      skipped.push({ lawId: law.id, reason: "unsafe-pattern", detail: unsafe });
+      return false;
+    }
     return true;
   });
   if (selected.length === 0) return done();

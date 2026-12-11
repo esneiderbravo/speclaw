@@ -43,6 +43,9 @@ export function runCli(
     ...process.env,
     NO_COLOR: "1",
     SPECLAW_NO_UPDATE_NOTIFIER: "1",
+    // A developer's own hook overrides must not change what a test sees.
+    SPECLAW_HOOK_PROFILE: undefined,
+    SPECLAW_DISABLED_HOOKS: undefined,
     ...opts.env,
   };
   for (const key of Object.keys(env)) if (env[key] === undefined) delete env[key];

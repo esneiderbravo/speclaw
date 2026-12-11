@@ -4,7 +4,7 @@ import { AgentDef, agentById } from "../../shared/agents.js";
 import { InstallReport, sha256 } from "../../shared/install.js";
 import { CheckEvent } from "./check.js";
 import { LawManifest, Law, globError, hasBackend } from "./laws.js";
-import { HookId, hookSettings } from "./hook-profile.js";
+import { HookId, installedHookIds } from "./hook-profile.js";
 
 // The hook compiler: it turns declared laws into agent hook entries, adds the
 // session-start index refresh, and merges both into an agent's settings by
@@ -506,7 +506,7 @@ export function installHooks(
   report: InstallReport,
   opts: { baselines?: Record<string, string>; backup?: boolean; record?: Record<string, string> },
 ): HookInstallResult {
-  const { byEvent, invalid } = compileHooks(manifest, hookSettings(projectPath).enabled);
+  const { byEvent, invalid } = compileHooks(manifest, installedHookIds(projectPath));
   const hooked: string[] = [];
   const unhooked: string[] = [];
   for (const id of agentIds) {

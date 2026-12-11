@@ -14,6 +14,7 @@ import {
   mergeSeedLaws,
   readLawManifest,
   regexError,
+  unsafeRegex,
   seedManifest,
   seedManifestFor,
   writeLawManifest,
@@ -232,10 +233,19 @@ test("seed-laws does not import laws.ts", () => {
 });
 
 // Covers: req~law-regex-safe~1
-test("regexError refuses nested quantifiers and overlong patterns", () => {
-  for (const bad of ["(a+)+$", "^(\\w*)*x", "(ab{1,9})+", "(?:x+)*"])
-    assert.match(regexError(bad) ?? "", /nested quantifier/, bad);
-  assert.match(regexError("a".repeat(600)) ?? "", /longer than/);
-  for (const ok of ["^src/modules/([^/]+)/", "(a|b)+", "\\.(ts|tsx)$", "(a+)b"])
-    assert.equal(regexError(ok), null, ok);
+test("unsafeRegex flags nested quantifiers and overlong patterns; regexError still only checks syntax", () => {
+  for (const bad of ["(a+)+$", "^(\\w*)*x", "(ab{1,9})+", "(?:x+)*"]) {
+    assert.match(unsafeRegex(bad) ?? "", /nested quantifier/, bad);
+    assert.equal(regexError(bad), null, `${bad} still compiles`);
+  }
+  assert.match(unsafeRegex("a".repeat(600)) ?? "", /longer than/);
+  for (const ok of [
+    "^src/modules/([^/]+)/",
+    "(a|b)+",
+    "\\.(ts|tsx)$",
+    "(a+)b",
+    "(\\.ts)?$",
+    "(\\d+){2}",
+  ])
+    assert.equal(unsafeRegex(ok), null, ok);
 });

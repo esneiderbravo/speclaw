@@ -8,6 +8,10 @@ import { scaffold } from "../../src/modules/foundation/scaffold.js";
 import { doctor } from "../../src/modules/foundation/doctor.js";
 import { writeLawManifest } from "../../src/modules/foundation/laws.js";
 
+// A developer's own hook overrides must not change what these tests see.
+delete process.env.SPECLAW_HOOK_PROFILE;
+delete process.env.SPECLAW_DISABLED_HOOKS;
+
 test("doctor reports an empty project with skip configuration and remediation", async (t) => {
   const root = tmpRepo(t);
   const report = await doctor(root, { offline: true });
@@ -130,7 +134,7 @@ test("doctor names the hook profile and warns when bloqueo laws lose pre:laws", 
       .find((c) => c.id === "cfg.hooks")!;
   const std = await hooksOf();
   assert.equal(std.status, "ok");
-  assert.match(std.detail ?? "", /^standard profile \(default\), 10\/10 hooks$/);
+  assert.match(std.detail ?? "", /^standard profile \(default\), 10\/10 hooks enabled$/);
 
   writeLawManifest(root, {
     version: 1,
@@ -154,8 +158,9 @@ test("doctor names the hook profile and warns when bloqueo laws lose pre:laws", 
   assert.equal(off.status, "warn");
   assert.match(off.detail ?? "", /off: pre:laws; bloqueo laws are not enforced/);
 
-  fs.writeFileSync(cfg, "hooks:\n  disabled: [pre-laws]\n");
+  // A different size, so the settings cache sees the rewrite whatever the mtime granularity.
+  fs.writeFileSync(cfg, "hooks:\n  disabled: [pre-laws-typo]\n");
   const typo = await hooksOf();
   assert.equal(typo.status, "warn");
-  assert.match(typo.detail ?? "", /unknown: pre-laws/);
+  assert.match(typo.detail ?? "", /unknown: pre-laws-typo/);
 });

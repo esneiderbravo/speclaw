@@ -160,3 +160,18 @@ test("no manifest on a foreign layout does not evaluate speclaw dogfood batch la
   assert.ok(!report.skipped.some((s) => s.lawId === "law~compass-does-not-import-foundation~1"));
   assert.ok(!report.skipped.some((s) => s.lawId === "law~shared-stays-inner~1"));
 });
+
+// Covers: req~law-regex-safe~1
+test("a law with a catastrophic pattern is skipped alone; the rest still run", (t) => {
+  const root = tmpRepo(t);
+  buildFixture(root);
+  const unsafe = law("law~unsafe~1", { kind: "deps", rule: { from: "^(src/+)+x", to: "^src/" } });
+  writeLawManifest(root, { version: 1, laws: [...FIXTURE_LAWS, unsafe] });
+  const report = verifyLaws({ projectPath: root });
+  assert.deepEqual(
+    report.skipped.map((s) => [s.lawId, s.reason]),
+    [["law~unsafe~1", "unsafe-pattern"]],
+  );
+  assert.match(report.skipped[0]!.detail ?? "", /^from: nested quantifier/);
+  assert.equal(report.summary.passed + report.summary.failed + report.summary.unknown, 3);
+});

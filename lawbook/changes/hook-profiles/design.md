@@ -32,6 +32,8 @@ path, keyed by mtime and size (a stat per call). Measured +0.005 ms p50.
 - Test-run nudge: only the last 64 KB of stdout/stderr/error are scanned — runners print their
   summary at the end.
 - Law regexes (`deps`/`graph`, run by `speclaw verify` over every index edge): a quantified group
-  whose body is quantified (`(a+)+`, `(\w*)*`, `(x{1,9})+`) or a pattern over 512 characters is
-  rejected when the manifest is built. A heuristic, not a full ReDoS analysis — it catches the
+  whose body is quantified (`(a+)+`, `(\w*)*`, `(x{1,9})+`) or a pattern over 512 characters makes
+  `verify` skip that law (`unsafe-pattern`). Decision: per law at verify, not in the manifest
+  schema — `readLawManifest` drops a manifest that fails validation, and every hook then fails
+  open, so a schema error would silently disable all laws, `bloqueo` included. A heuristic, not a full ReDoS analysis — it catches the
   common catastrophic shape; JavaScript cannot interrupt a running regex on the main thread.

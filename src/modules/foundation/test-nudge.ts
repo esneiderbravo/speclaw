@@ -178,12 +178,6 @@ function hash(text: string): string {
 }
 
 /**
- * The failure a completed test command reported, or null when it passed:
- * `PostToolUseFailure` (non-zero exit) carries `error`; a `PostToolUse` whose
- * exit was masked (`npm test | tail`) still shows failing lines in its output,
- * or a non-zero `exit_code` when the agent reports one.
- */
-/**
  * The most of a tool's output a nudge reads: the tail, where test runners print
  * their summary. A multi-megabyte log would otherwise be scanned on every call.
  */
@@ -191,6 +185,12 @@ const MAX_OUTPUT = 64 * 1024;
 const tail = (s: string | null): string | null =>
   s && s.length > MAX_OUTPUT ? s.slice(-MAX_OUTPUT) : s;
 
+/**
+ * The failure a completed test command reported, or null when it passed:
+ * `PostToolUseFailure` (non-zero exit) carries `error`; a `PostToolUse` whose
+ * exit was masked (`npm test | tail`) still shows failing lines in its output,
+ * or a non-zero `exit_code` when the agent reports one.
+ */
 function testFailure(event: string, payload: Record<string, unknown>): string | null {
   if (event === "PostToolUseFailure") {
     // An interrupted run (the user stopped it) is not a failing test.

@@ -6,6 +6,7 @@ import {
   HOOK_PROFILES,
   hookEnabled,
   hookSettings,
+  installedHookIds,
 } from "../../src/modules/foundation/hook-profile.js";
 
 // Covers: req~hook-profiles~1
@@ -62,4 +63,32 @@ test("an unknown profile name keeps every hook on instead of turning them off", 
   assert.equal(s.profile, "standard");
   assert.deepEqual(s.unknown, ["profile minimall"]);
   assert.equal(hookEnabled(root, "pre:laws", { SPECLAW_HOOK_PROFILE: "minimall" }), true);
+});
+
+// Covers: req~hook-profiles~1
+test("disabled hooks may be a block list", (t) => {
+  const root = tmpRepo(t);
+  write(
+    root,
+    "lawbook/config.yaml",
+    'hooks:\n  disabled:\n    - post:doc-hint\n    - "failure:test-nudge" # noisy\n  profile: standard\n',
+  );
+  const s = hookSettings(root, {});
+  assert.deepEqual(s.disabled, ["post:doc-hint", "failure:test-nudge"]);
+  assert.equal(s.profile, "standard");
+});
+
+// Covers: req~hook-profiles~1
+test("what gets installed follows the config file, never the session's environment", (t) => {
+  const root = tmpRepo(t);
+  write(root, "lawbook/config.yaml", "hooks:\n  disabled: [post:reindex]\n");
+  const saved = process.env.SPECLAW_DISABLED_HOOKS;
+  process.env.SPECLAW_DISABLED_HOOKS = "stop:ship";
+  t.after(() => {
+    if (saved === undefined) delete process.env.SPECLAW_DISABLED_HOOKS;
+    else process.env.SPECLAW_DISABLED_HOOKS = saved;
+  });
+  const ids = installedHookIds(root);
+  assert.equal(ids.has("stop:ship"), true, "a session override is not installed");
+  assert.equal(ids.has("post:reindex"), false);
 });

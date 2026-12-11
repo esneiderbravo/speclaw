@@ -880,7 +880,7 @@ function ceremonyChecks(projectPath: string): DoctorCheck[] {
 function hooksCheck(projectPath: string): DoctorCheck {
   const s = hookSettings(projectPath);
   const off = s.disabled.length ? `; off: ${s.disabled.join(", ")}` : "";
-  const detail = `${s.profile} profile (${s.source}), ${s.enabled.size}/${HOOK_IDS.length} hooks${off}`;
+  const detail = `${s.profile} profile (${s.source}), ${s.enabled.size}/${HOOK_IDS.length} hooks enabled${off}`;
   const bloqueo = readLawManifest(projectPath)?.laws.some((l) => l.enforcement === "bloqueo");
   if (s.unknown.length)
     return {

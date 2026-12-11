@@ -36,14 +36,19 @@ hooks:
 
 Then `speclaw update`: a hook that is off is not installed at all, so it costs nothing.
 
-For one session, without `update`, the environment overrides the file:
+`disabled:` may also be a block list (`- post:doc-hint`, one per line).
+
+For one session, without `update`, the environment turns installed hooks off:
 
 ```sh
 SPECLAW_HOOK_PROFILE=minimal claude
 SPECLAW_DISABLED_HOOKS=post:doc-hint,post:compass-nudge claude
 ```
 
-A hook the environment turned off is still installed, but returns at once.
+A hook the environment turned off is still installed, but returns at once. The environment never
+changes what `init`/`update` install — an `update` run inside such a session writes the file's
+settings — so it cannot bring back a hook the file left uninstalled: change the file and run
+`speclaw update` for that.
 
 `speclaw doctor` shows the active profile and where it came from, and warns on an unknown name
 (ignored — a typo never turns your hooks off) or when `bloqueo` laws exist but `pre:laws` is off
