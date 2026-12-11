@@ -42,6 +42,19 @@ overrides any of them.
 
 ## Results
 
+### 2026-12-11 — speclaw 2.1.6 (checkout, Codex TOML fix)
+
+| Agent | CLI version | init id | MCP config written | Status | Listing |
+|---|---|---|---|---|---|
+| Claude Code | 2.1.292 | `claude` | `.mcp.json` | **listed** | `speclaw: … - ⏸ Pending approval` |
+| Codex | 0.171.0-alpha.13.2 | `codex` | `.codex/config.toml` | **needs-trust** | `speclaw npx -y @esneiderbravo/speclaw@… mcp … enabled` once trusted |
+| Cursor | 2026.12.10 | `cursor` | `.cursor/mcp.json` | **listed** | `speclaw: not loaded (needs approval)` |
+| GitHub Copilot CLI | 1.0.124 | `agents` | `.mcp.json` | **needs-trust** | `speclaw (local)` once trusted |
+
+Exit 0. End to end, Codex with the `init`-generated `.codex/config.toml` and the project trusted
+called `compass_explore`, `compass_find` and `compass_diff_context`. `speclaw doctor` now warns
+while a Codex project or a Copilot folder is not trusted.
+
 ### 2026-12-10 — speclaw 2.1.4 (checkout), macOS 25.5, node 24.17
 
 | Agent | CLI version | init id | MCP config written | Status | Listing |

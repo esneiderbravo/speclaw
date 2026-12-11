@@ -188,3 +188,135 @@ test("an entry already pinned to this version is left as is", (t) => {
   const { report } = configureOver(t, { type: "stdio", command: "npx", args: PINNED() });
   assert.ok(report.skipped.some((s) => s.includes("already registered")));
 });
+
+// Covers: req~codex-mcp-toml~1
+test("codex gets its MCP server as TOML in .codex/config.toml, the file Codex reads", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  configureAgent(root, "codex", emptyReport());
+  assert.equal(has(root, ".codex/mcp.json"), false, "Codex never reads mcp.json");
+  assert.equal(
+    read(root, ".codex/config.toml"),
+    `[mcp_servers.speclaw]\ncommand = "npx"\nargs = ${JSON.stringify(PINNED()).replace(/","/g, '", "')}\n`,
+  );
+});
+
+// Covers: req~codex-mcp-toml~1
+test("codex TOML merge keeps the user's settings and re-pins a stock entry", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  write(
+    root,
+    ".codex/config.toml",
+    [
+      'model = "gpt-5"',
+      "",
+      "[mcp_servers.speclaw]",
+      'command = "npx"',
+      `args = ["-y", "${pkgName()}@0.0.1", "mcp"]`,
+      "",
+      "[mcp_servers.other]",
+      'command = "other"',
+      "",
+    ].join("\n"),
+  );
+  const report = emptyReport();
+  configureAgent(root, "codex", report);
+  const toml = read(root, ".codex/config.toml");
+  assert.match(toml, /^model = "gpt-5"$/m);
+  assert.match(toml, /^\[mcp_servers\.other\]\ncommand = "other"$/m);
+  assert.ok(toml.includes(`"${pkgName()}@${pkgVersion()}"`), toml);
+  assert.equal(toml.match(/\[mcp_servers\.speclaw\]/g)?.length, 1);
+  assert.ok(report.written.some((w) => w.includes(`pinned to ${pkgVersion()}`)));
+
+  const again = emptyReport();
+  configureAgent(root, "codex", again);
+  assert.ok(again.skipped.some((s) => s.includes("already registered")));
+});
+
+// Covers: req~codex-mcp-toml~1
+test("a custom codex speclaw entry is left alone", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  const custom =
+    '[mcp_servers.speclaw]\ncommand = "node"\nargs = ["/opt/speclaw/cli.js", "mcp"]\n\n[mcp_servers.speclaw.env]\nHOME = "/x"\n';
+  write(root, ".codex/config.toml", custom);
+  const report = emptyReport();
+  configureAgent(root, "codex", report);
+  assert.equal(read(root, ".codex/config.toml"), custom);
+  assert.ok(report.skipped.some((s) => s.includes("custom speclaw entry kept")));
+});
+
+// Covers: req~codex-mcp-toml~1
+test("the stale .codex/mcp.json an older speclaw wrote is removed; a user's is kept", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  write(root, ".codex/mcp.json", JSON.stringify({ mcpServers: { speclaw: mcpEntry() } }));
+  configureAgent(root, "codex", emptyReport());
+  assert.equal(has(root, ".codex/mcp.json"), false);
+
+  const other = tmpRepo(t);
+  seedAiSpecs(other);
+  const mine = JSON.stringify({ mcpServers: { speclaw: mcpEntry(), mine: { command: "m" } } });
+  write(other, ".codex/mcp.json", mine);
+  configureAgent(other, "codex", emptyReport());
+  assert.equal(read(other, ".codex/mcp.json"), mine);
+});
+
+// Covers: req~codex-mcp-toml~1
+test("re-pinning the codex table keeps comments, blank lines and CRLF line endings", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  const before = [
+    "# team settings",
+    "[mcp_servers.speclaw] # added by speclaw",
+    'command = "npx"',
+    "# pinned by speclaw update",
+    `args = ["-y", "${pkgName()}@0.0.1", "mcp"]`,
+    "",
+    "# my other server",
+    "[mcp_servers.other]",
+    'command = "other"',
+    "",
+  ];
+  write(root, ".codex/config.toml", before.join("\r\n"));
+  configureAgent(root, "codex", emptyReport());
+  const after = read(root, ".codex/config.toml");
+  assert.equal(
+    after,
+    before
+      .map((l) =>
+        l.startsWith("args =") ? `args = ${JSON.stringify(PINNED()).replace(/","/g, '", "')}` : l,
+      )
+      .join("\r\n"),
+  );
+});
+
+// Covers: req~codex-mcp-toml~1
+test("speclaw spelled another way in codex TOML is the user's, never a second table", (t) => {
+  for (const custom of [
+    '[mcp_servers."speclaw"]\ncommand = "npx"\nargs = ["-y", "x", "mcp"]\n',
+    'mcp_servers = { speclaw = { command = "npx", args = ["mcp"] } }\n',
+    '[mcp_servers]\nspeclaw = { command = "npx", args = ["mcp"] }\n',
+    'mcp_servers.speclaw.command = "npx"\n',
+  ]) {
+    const root = tmpRepo(t);
+    seedAiSpecs(root);
+    write(root, ".codex/config.toml", custom);
+    const report = emptyReport();
+    configureAgent(root, "codex", report);
+    assert.equal(read(root, ".codex/config.toml"), custom, custom);
+    assert.ok(
+      report.skipped.some((s) => s.includes("custom speclaw entry kept")),
+      custom,
+    );
+  }
+});
+
+test("a speclaw key inside another table does not block registering the codex server", (t) => {
+  const root = tmpRepo(t);
+  seedAiSpecs(root);
+  write(root, ".codex/config.toml", "[profiles.work]\nspeclaw = true\n");
+  configureAgent(root, "codex", emptyReport());
+  assert.match(read(root, ".codex/config.toml"), /^\[mcp_servers\.speclaw\]$/m);
+});

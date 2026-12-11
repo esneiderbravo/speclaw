@@ -1,0 +1,11 @@
+- [x] Step 0: branch `fix/codex-mcp-toml` from `main`
+- [x] Reproduce and confirm root cause (Codex run in a throwaway repo; `codex mcp list`; discovery probe `missing`)
+- [x] Implement fix (TOML writer for Codex, legacy `.codex/mcp.json` cleanup, doctor reads JSON or TOML and checks trust)
+- [x] Add regression test (red before, green after)
+- [x] Complete prevention §7 (`agents` spec requirements; discovery probe)
+- [x] Rework 1 (review FAIL): rewrite only our `command`/`args` lines so comments, blank lines and CRLF survive a re-pin; quoted, inline and dotted `speclaw` definitions are the user's; `trust_level = 'trusted'` accepted
+- [x] Run the quality gates and verify they pass
+- [x] Manual verification: discovery probe (Codex needs-trust, exit 0); Codex end to end with the init-generated config in a trusted temp `CODEX_HOME`
+- [x] Docs: README init step 4, `docs/benchmarks/agents.md`, CHANGELOG
+- [x] Write discipline report under reports/
+- [x] Archive the change within the same PR

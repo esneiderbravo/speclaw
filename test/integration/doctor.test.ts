@@ -84,3 +84,38 @@ test("unconfigured mcp is distinguished from configured", async (t) => {
   assert.match(mcp!.detail ?? "", /not configured/i);
   assert.notEqual(mcp!.status, "error");
 });
+
+// Covers: req~codex-mcp-toml~1
+test("doctor checks Codex's TOML entry and warns until the project is trusted", async (t) => {
+  const root = fs.realpathSync(tmpRepo(t));
+  const codexHome = tmpRepo(t);
+  const saved = process.env.CODEX_HOME;
+  process.env.CODEX_HOME = codexHome;
+  t.after(() => {
+    if (saved === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = saved;
+  });
+  scaffold(root, sampleProfile(), [], ["codex"]);
+  assert.ok(fs.existsSync(path.join(root, ".codex", "config.toml")));
+  fs.writeFileSync(path.join(codexHome, "config.toml"), 'model = "gpt-5"\n');
+
+  const mcpOf = async () =>
+    (await doctor(root, { offline: true })).sections
+      .flatMap((s) => s.checks)
+      .find((c) => c.id === "cfg.mcp.codex")!;
+  const untrusted = await mcpOf();
+  assert.equal(untrusted.status, "warn");
+  assert.match(
+    untrusted.detail ?? "",
+    /\.codex\/config\.toml configured, but Codex does not trust the project yet/,
+  );
+  assert.match(untrusted.remedy ?? "", /run `codex` here and trust it/);
+
+  fs.appendFileSync(
+    path.join(codexHome, "config.toml"),
+    `\n[projects.${JSON.stringify(root)}]\ntrust_level = "trusted"\n`,
+  );
+  const trusted = await mcpOf();
+  assert.equal(trusted.status, "ok");
+  assert.match(trusted.detail ?? "", /reachable/);
+});

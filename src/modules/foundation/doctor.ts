@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { AGENTS, agentById, detectConfiguredAgents } from "../../shared/agents.js";
+import { AGENTS, agentById, detectConfiguredAgents, readMcpConfig } from "../../shared/agents.js";
+import { codexTrusted, copilotTrusted } from "../../shared/agent-trust.js";
 import { isMinimalMode, packageRoot } from "../../shared/exposure.js";
 import { isGitRepo } from "../../shared/git.js";
 import { readManifest } from "../../shared/manifest.js";
@@ -331,6 +332,19 @@ function symlinkChecks(projectPath: string): DoctorCheck {
   };
 }
 
+/**
+ * The agent will not load this project's MCP servers until the folder is
+ * trusted: a warning with how to trust it, or null. Reads the user's agent
+ * config only — speclaw never writes trust on the user's behalf.
+ */
+function trustGap(projectPath: string, agentId: string): DoctorCheck["remedy"] | null {
+  if (agentId === "codex" && codexTrusted(projectPath) === false)
+    return "Codex loads a project's .codex/config.toml only once the project is trusted: run `codex` here and trust it";
+  if (agentId === "agents" && copilotTrusted(projectPath) === false)
+    return "GitHub Copilot CLI skips .mcp.json until the folder is trusted: run `copilot` here and trust it (or add it to trustedFolders in ~/.copilot/config.json)";
+  return null;
+}
+
 async function mcpCheckAsync(projectPath: string, agentId: string): Promise<DoctorCheck> {
   const agent = agentById(agentId)!;
   const id = `cfg.mcp.${agentId}`;
@@ -345,46 +359,30 @@ async function mcpCheckAsync(projectPath: string, agentId: string): Promise<Doct
     };
   }
 
-  const mcpPath = path.join(projectPath, agent.mcpFile);
-  if (!fs.existsSync(mcpPath)) {
-    return {
-      id,
-      title,
-      status: "warn",
-      detail: "not configured",
-      remedy: `speclaw agent add ${agentId}`,
-    };
-  }
-
-  let entry: { command?: string; args?: string[] } | undefined;
-  try {
-    const cfg = JSON.parse(fs.readFileSync(mcpPath, "utf8")) as {
-      mcpServers?: Record<string, { command?: string; args?: string[] }>;
-    };
-    entry = cfg.mcpServers?.speclaw;
-  } catch {
-    return {
-      id,
-      title,
-      status: "warn",
-      detail: "MCP config unreadable",
-      remedy: `speclaw agent add ${agentId}`,
-    };
-  }
-
-  if (!entry) {
-    return {
-      id,
-      title,
-      status: "warn",
-      detail: "not configured (no speclaw server entry)",
-      remedy: `speclaw agent add ${agentId}`,
-    };
+  const state = readMcpConfig(projectPath, agent);
+  if (state.kind !== "present") {
+    const detail = {
+      missing: "not configured",
+      unreadable: "MCP config unreadable",
+      absent: "not configured (no speclaw server entry)",
+    }[state.kind];
+    return { id, title, status: "warn", detail, remedy: `speclaw agent add ${agentId}` };
   }
 
   try {
     const { collectRegisteredTools } = await import("./context-budget.js");
     const tools = collectRegisteredTools(isMinimalMode(projectPath));
+    const gap = trustGap(projectPath, agentId);
+    if (gap) {
+      return {
+        id,
+        title,
+        status: "warn",
+        value: tools.length,
+        detail: `${agent.mcpFile} configured, but ${agentId === "codex" ? "Codex" : "GitHub Copilot CLI"} does not trust the project yet`,
+        remedy: gap,
+      };
+    }
     return {
       id,
       title,
