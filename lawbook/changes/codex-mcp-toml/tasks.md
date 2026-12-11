@@ -1,0 +1,5 @@
+- [x] Reproduce and confirm root cause (Codex run in a throwaway repo; `codex mcp list`; discovery probe `missing`)
+- [x] Implement fix (TOML writer for Codex, legacy `.codex/mcp.json` cleanup, doctor reads JSON or TOML and checks trust)
+- [x] Add regression test (red before, green after)
+- [x] Complete prevention §7 (`agents` spec requirements; discovery probe)
+- [x] Write discipline report under reports/

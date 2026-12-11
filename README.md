@@ -75,8 +75,11 @@ The `speclaw` command is then available everywhere — run `speclaw index`,
    compile your blocking laws into **agent hooks**, and create a committed
    **`speclaw.lock`** baseline for rule-file integrity.
 3. **Index your code** with a live progress bar and a summary of what it found.
-4. Register the speclaw **MCP server** in each chosen agent's config
-   (nine canonical tools; use `--minimal` to omit setup/lifecycle tools).
+4. Register the speclaw **MCP server** in the file each chosen agent reads —
+   `.mcp.json` (Claude Code, generic), `.cursor/mcp.json`, `.windsurf/mcp.json`, or
+   `[mcp_servers.speclaw]` in `.codex/config.toml` — nine canonical tools; use
+   `--minimal` to omit setup/lifecycle tools. Codex and GitHub Copilot CLI load a
+   project's servers only once you trust the folder; `speclaw doctor` tells you when.
 5. Print a prompt to paste into your agent so it fills the constitution with your
    project's real architecture and conventions.
 
