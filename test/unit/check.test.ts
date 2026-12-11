@@ -7,6 +7,7 @@ import { checkAction, clearLawCache } from "../../src/modules/foundation/check.j
 import { writeLawManifest, type Law } from "../../src/modules/foundation/laws.js";
 import { compassNudge } from "../../src/modules/foundation/compass-nudge.js";
 import { writeIndexStats } from "../../src/shared/index-stats.js";
+import { readGreenRuns } from "../../src/shared/test-runs.js";
 import {
   COMPASS_CALL_LOG,
   readCompassCalls,
@@ -17,6 +18,10 @@ import { captureTools } from "../helpers/contracts.js";
 import { registerFoundation } from "../../src/modules/foundation/register.js";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// A developer's own hook overrides must not change what these tests see.
+delete process.env.SPECLAW_HOOK_PROFILE;
+delete process.env.SPECLAW_DISABLED_HOOKS;
 
 const lawOf = (over: Partial<Law> = {}): Law => ({
   id: "law~x~1",
@@ -548,4 +553,55 @@ test("a quoted or escaped shell search pattern reaches the nudge clean", (t) => 
   write(root, "src/ship.ts", "export const a = 1;\n");
   const nudge = post(root, "Bash", { command: 'rg -n "noEmitOnError\\" src' }).nudge ?? "";
   assert.match(nudge, /compass_find "noEmitOnError"/);
+});
+
+// Covers: req~hook-profiles~1
+test("a law hook the settings disable allows at once, even while still installed", (t) => {
+  const root = project(t, [lawOf({ scope: ["**/.env"], enforcement: "bloqueo" })]);
+  write(root, "lawbook/config.yaml", "hooks:\n  disabled: [pre:laws]\n");
+  const r = checkAction({
+    projectPath: root,
+    event: "PreToolUse",
+    payload: { tool_input: { file_path: ".env" } },
+  });
+  assert.equal(r.verdict, "allow");
+  assert.deepEqual(r.evaluated, []);
+});
+
+// Covers: req~hook-profiles~1
+test("a silenced read nudge still records the green test run the stop reuses", (t) => {
+  const root = bare(t);
+  write(root, "lawbook/config.yaml", "hooks:\n  profile: minimal\n");
+  assert.equal(post(root, "Read", { file_path: "src/server.ts" }).nudge, undefined);
+  const r = checkAction({
+    projectPath: root,
+    event: "PostToolUse",
+    toolName: "Bash",
+    payload: {
+      tool_name: "Bash",
+      tool_input: { command: "npm test" },
+      tool_response: { stdout: "ℹ tests 3\nℹ pass 3\nℹ fail 0\n", stderr: "" },
+    },
+  });
+  assert.equal(r.nudge, undefined);
+  assert.equal(readGreenRuns(root).length, 1);
+});
+
+// Covers: req~law-regex-safe~1
+test("a manifest with an unsafe deps pattern still loads and blocks by its path laws", (t) => {
+  const root = project(t, [
+    lawOf({ id: "law~no-env~1", scope: ["**/.env"], enforcement: "bloqueo" }),
+    lawOf({
+      id: "law~unsafe~1",
+      enforcement: "gate",
+      verification: { kind: "deps", rule: { from: "^(src/+)+x", to: "^src/" } },
+    }),
+  ]);
+  const r = checkAction({
+    projectPath: root,
+    event: "PreToolUse",
+    payload: { tool_input: { file_path: ".env" } },
+  });
+  assert.equal(r.verdict, "deny");
+  assert.equal(r.diagnostic, undefined);
 });

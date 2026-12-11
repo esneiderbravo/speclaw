@@ -1,0 +1,29 @@
+{
+  "level": 2,
+  "score": 18,
+  "signals": {
+    "filesTouched": 12,
+    "modulesTouched": 3,
+    "blastRadiusNodes": 135,
+    "affectedTests": 40,
+    "touchesPublicApi": false,
+    "maxHotspotScore": 0.15204678362573099,
+    "touchesGlobalFile": false,
+    "onlyDocs": false,
+    "degraded": []
+  },
+  "rationale": "12 file(s), 3 module(s), 40 affected test(s), 135 blast node(s), no public API, no global file, hotspot=0.15 → score 18 → level 2 (cuts 5/16/25)",
+  "degraded": [],
+  "confirmedLevel": 2,
+  "confirmedBy": "measured",
+  "confirmedAt": "2026-12-11T18:08:50.309Z",
+  "promotions": [
+    {
+      "from": 1,
+      "to": 2,
+      "at": "2026-12-11T18:08:50.309Z",
+      "reason": "the branch diff grew"
+    }
+  ],
+  "changeType": "feature"
+}

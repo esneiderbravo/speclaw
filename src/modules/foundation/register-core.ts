@@ -4,6 +4,7 @@ import { defineTool, text, type ToolSpec } from "../../shared/mcp.js";
 import { shouldExpose, type RegisterOpts } from "../../shared/exposure.js";
 import { checkAction, CheckEvent, wantsDocHint, withHint } from "./check.js";
 import { handleSpeclawSetup, speclawSetupSchema } from "./setup-tool.js";
+import { hookEnabled } from "./hook-profile.js";
 
 type AddFn = <Shape extends z.ZodRawShape>(
   name: string,
@@ -52,7 +53,7 @@ export function registerFoundationCore(server: McpServer, opts: RegisterOpts = {
     async ({ projectPath, event, toolName, payload }) => {
       const args = { projectPath, event: event as CheckEvent, toolName, payload };
       const result = checkAction(args);
-      if (!wantsDocHint(args)) return text(result);
+      if (!wantsDocHint(args) || !hookEnabled(projectPath, "post:doc-hint")) return text(result);
       // Loaded here, not in checkAction: the hint measures the diff with the index.
       const { docHint } = await import("../lawbook/ship.js");
       const hint = docHint(projectPath);

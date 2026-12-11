@@ -15,9 +15,11 @@ import {
   REINDEX_FILE_COMMAND,
   REINDEX_FILE_MARKER,
   speclawCommand,
+  NUDGE_MATCHER,
   type HookGroup,
 } from "../../src/modules/foundation/hooks.js";
 import type { Law, LawManifest } from "../../src/modules/foundation/laws.js";
+import { HOOK_PROFILES } from "../../src/modules/foundation/hook-profile.js";
 import type { SpeclawHook } from "../../src/modules/foundation/hooks.js";
 
 const lawOf = (over: Partial<Law> = {}): Law => ({
@@ -768,4 +770,34 @@ test("a failing reindex never fails the edit", { skip: !posix }, (t) => {
   assert.equal(res.status, 0);
   assert.equal(res.stdout, "");
   assert.equal(res.stderr, "");
+});
+
+// Covers: req~hook-profiles~1
+test("compileHooks installs only the enabled hooks", () => {
+  const laws = manifest([
+    lawOf({ id: "law~b~1", enforcement: "bloqueo", scope: ["**/.env"] }),
+    lawOf({ id: "law~g~1", enforcement: "gate" }),
+  ]);
+  const minimal = new Set(HOOK_PROFILES.minimal);
+  const { byEvent } = compileHooks(laws, minimal);
+  assert.ok(byEvent.PreToolUse, "laws still enforced");
+  assert.equal(byEvent.PostToolUseFailure, undefined, "no failure nudge");
+  assert.equal(byEvent.InstructionsLoaded, undefined, "no coverage audit");
+  const post = byEvent.PostToolUse ?? [];
+  // The read nudge group stays: it records the green runs the stop reuses.
+  assert.ok(post.some((g) => g.matcher === NUDGE_MATCHER));
+  assert.ok(
+    !post.some((g) =>
+      g.hooks.some((h) => (h as SpeclawHook).input?.payload?.speclaw_hint === "doc"),
+    ),
+    "no doc hint",
+  );
+  assert.ok(
+    byEvent.Stop?.some((g) => g.hooks.some((h) => "command" in h)),
+    "ship stays",
+  );
+
+  const bare = compileHooks(laws, (id) => id !== "stop:ship" && id !== "post:compass-nudge");
+  assert.ok(!(bare.byEvent.PostToolUse ?? []).some((g) => g.matcher === NUDGE_MATCHER));
+  assert.ok(!(bare.byEvent.Stop ?? []).some((g) => g.hooks.some((h) => "command" in h)));
 });

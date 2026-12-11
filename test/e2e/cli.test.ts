@@ -464,3 +464,27 @@ test(
     assert.match(after.systemMessage, /left unrecorded$/);
   },
 );
+
+// Covers: req~hook-profiles~1
+test("a disabled stop:ship hook does nothing, even while still installed", { skip }, (t) => {
+  const root = tmpRepo(t);
+  const g = (...args: string[]) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
+  g("init", "-q", "-b", "main");
+  g("config", "user.email", "t@t");
+  g("config", "user.name", "t");
+  specInit(root);
+  write(root, "a.js", "export const a = 1;\n");
+  g("add", "-A");
+  g("commit", "-qm", "init");
+  write(root, "a.js", "export const a = 2;\n");
+
+  const off = runCli(["ship-on-stop"], {
+    cwd: root,
+    input: "{}",
+    env: { SPECLAW_DISABLED_HOOKS: "stop:ship" },
+  });
+  assert.equal(off.code, 0);
+  assert.equal(off.stdout, "");
+  // The same stop with the hook on reports the unrecorded work.
+  assert.match(runCli(["ship-on-stop"], { cwd: root, input: "{}" }).stdout, /not recorded/);
+});

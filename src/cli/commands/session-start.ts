@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { hookEnabled } from "../../modules/foundation/hook-profile.js";
 
 /**
  * `speclaw session-start`: refresh an existing Compass index incrementally,
@@ -16,6 +17,7 @@ import path from "node:path";
 export async function runSessionStart(cwd: string = process.cwd()): Promise<void> {
   try {
     if (!fs.existsSync(path.join(cwd, ".speclaw", "index.db"))) return;
+    if (!hookEnabled(cwd, "session:reindex")) return;
     // Node lines that still flag `node:sqlite` as experimental would print an
     // ExperimentalWarning to stderr; this command must print nothing.
     process.removeAllListeners("warning");

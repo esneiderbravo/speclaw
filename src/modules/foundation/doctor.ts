@@ -18,6 +18,7 @@ import { redactValue } from "../../shared/redact.js";
 import { scanRetiredToolReferences } from "../../shared/deprecation.js";
 import { CANONICAL_TOOLS, isCanonicalTool } from "../../shared/tool-catalog.js";
 import { discoverIntegrityPaths, lockfilePath, readLockfile, rootDigest } from "./lock.js";
+import { HOOK_IDS, HOOK_PROFILES, hookSettings } from "./hook-profile.js";
 
 /** Pass / warn / fail / not-applicable for a single diagnostic check. */
 export type CheckStatus = "ok" | "warn" | "error" | "skip";
@@ -871,6 +872,35 @@ function ceremonyChecks(projectPath: string): DoctorCheck[] {
   return out;
 }
 
+/**
+ * Which hooks run: the profile, what the settings turned off, and where they
+ * came from. Warns on names it does not know (ignored, never fatal) and when
+ * `bloqueo` laws exist but `pre:laws` is off — those laws then only hold in CI.
+ */
+function hooksCheck(projectPath: string): DoctorCheck {
+  const s = hookSettings(projectPath);
+  const off = s.disabled.length ? `; off: ${s.disabled.join(", ")}` : "";
+  const detail = `${s.profile} profile (${s.source}), ${s.enabled.size}/${HOOK_IDS.length} hooks enabled${off}`;
+  const bloqueo = readLawManifest(projectPath)?.laws.some((l) => l.enforcement === "bloqueo");
+  if (s.unknown.length)
+    return {
+      id: "cfg.hooks",
+      title: "hooks",
+      status: "warn",
+      detail: `${detail}; unknown: ${s.unknown.join(", ")}`,
+      remedy: `use a profile (${Object.keys(HOOK_PROFILES).join(", ")}) and hook ids from docs/hooks.md`,
+    };
+  if (bloqueo && !s.enabled.has("pre:laws"))
+    return {
+      id: "cfg.hooks",
+      title: "hooks",
+      status: "warn",
+      detail: `${detail}; bloqueo laws are not enforced at the keystroke (only by speclaw verify)`,
+      remedy: "re-enable pre:laws in lawbook/config.yaml, then speclaw update",
+    };
+  return { id: "cfg.hooks", title: "hooks", status: "ok", value: s.enabled.size, detail };
+}
+
 function configurationChecks(projectPath: string, initialised: boolean): DoctorCheck[] {
   if (!initialised) {
     const ids = [
@@ -916,13 +946,7 @@ function configurationChecks(projectPath: string, initialised: boolean): DoctorC
 
   checks.push(symlinkChecks(projectPath));
 
-  addCheck(checks, {
-    id: "cfg.hooks",
-    title: "hooks",
-    status: "skip",
-    detail: "see notes.compact / law context coverage — no dedicated hooks probe yet",
-    remedy: "speclaw update",
-  });
+  checks.push(hooksCheck(projectPath));
 
   checks.push(lawsCheck(projectPath));
   checks.push(...integrityChecks(projectPath));

@@ -14,6 +14,7 @@ import {
   mergeSeedLaws,
   readLawManifest,
   regexError,
+  unsafeRegex,
   seedManifest,
   seedManifestFor,
   writeLawManifest,
@@ -229,4 +230,22 @@ test("readLawManifest returns null for a missing or corrupt manifest", (t) => {
 test("seed-laws does not import laws.ts", () => {
   const src = fs.readFileSync(path.join("src", "modules", "foundation", "seed-laws.ts"), "utf8");
   assert.doesNotMatch(src, /from ["']\.\/laws\.js["']/);
+});
+
+// Covers: req~law-regex-safe~1
+test("unsafeRegex flags nested quantifiers and overlong patterns; regexError still only checks syntax", () => {
+  for (const bad of ["(a+)+$", "^(\\w*)*x", "(ab{1,9})+", "(?:x+)*"]) {
+    assert.match(unsafeRegex(bad) ?? "", /nested quantifier/, bad);
+    assert.equal(regexError(bad), null, `${bad} still compiles`);
+  }
+  assert.match(unsafeRegex("a".repeat(600)) ?? "", /longer than/);
+  for (const ok of [
+    "^src/modules/([^/]+)/",
+    "(a|b)+",
+    "\\.(ts|tsx)$",
+    "(a+)b",
+    "(\\.ts)?$",
+    "(\\d+){2}",
+  ])
+    assert.equal(unsafeRegex(ok), null, ok);
 });
