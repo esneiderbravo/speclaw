@@ -13,6 +13,7 @@ import path from "node:path";
 /** Every hook speclaw installs, by stable id. */
 export const HOOK_IDS = [
   "pre:laws",
+  "pre:edit-context",
   "post:laws",
   "post:compass-nudge",
   "post:doc-hint",
@@ -29,6 +30,7 @@ export type HookId = (typeof HOOK_IDS)[number];
 /** What each hook does, for `doctor` and the docs. */
 export const HOOK_PURPOSE: Record<HookId, string> = {
   "pre:laws": "blocks an edit a `bloqueo` law forbids",
+  "pre:edit-context": "before the first edit of a file: its importers, called symbols and tests",
   "post:laws": "tells the agent which `feedback` laws an edit touched",
   "post:compass-nudge": "Compass-first and test-run nudges after reads and shell calls",
   "post:doc-hint": "what the change's level owes, while the agent edits",

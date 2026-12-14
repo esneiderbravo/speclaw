@@ -337,7 +337,8 @@ export function compileHooks(
   const hasFeedback = valid.some((l) => l.enforcement === "feedback" && hasBackend(l));
   const hasGate = valid.some((l) => l.enforcement === "gate");
   // Covers: req~hook-profiles~1
-  if (hasBloqueo && on("pre:laws"))
+  // One PreToolUse call serves both the blocking laws and the first-edit context.
+  if ((hasBloqueo && on("pre:laws")) || on("pre:edit-context"))
     byEvent.PreToolUse = [{ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] }];
   const post: HookGroup<SpeclawHook | SpeclawCommandHook>[] = [];
   if (hasFeedback && on("post:laws"))

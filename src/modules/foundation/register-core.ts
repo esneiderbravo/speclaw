@@ -2,9 +2,10 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { defineTool, text, type ToolSpec } from "../../shared/mcp.js";
 import { shouldExpose, type RegisterOpts } from "../../shared/exposure.js";
-import { checkAction, CheckEvent, wantsDocHint, withHint } from "./check.js";
+import { checkAction, CheckEvent, targetPath, wantsDocHint, withHint } from "./check.js";
 import { handleSpeclawSetup, speclawSetupSchema } from "./setup-tool.js";
 import { hookEnabled } from "./hook-profile.js";
+import { withFirstEditContext } from "./edit-context-hook.js";
 
 type AddFn = <Shape extends z.ZodRawShape>(
   name: string,
@@ -52,7 +53,13 @@ export function registerFoundationCore(server: McpServer, opts: RegisterOpts = {
     },
     async ({ projectPath, event, toolName, payload }) => {
       const args = { projectPath, event: event as CheckEvent, toolName, payload };
-      const result = checkAction(args);
+      const checked = checkAction(args);
+      if (event === "PreToolUse") {
+        if (!hookEnabled(projectPath, "pre:edit-context")) return text(checked);
+        const file = targetPath(projectPath, payload);
+        return text(await withFirstEditContext(projectPath, file, checked));
+      }
+      const result = checked;
       if (!wantsDocHint(args) || !hookEnabled(projectPath, "post:doc-hint")) return text(result);
       // Loaded here, not in checkAction: the hint measures the diff with the index.
       const { docHint } = await import("../lawbook/ship.js");

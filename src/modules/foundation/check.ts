@@ -169,7 +169,7 @@ function toRelPosix(projectPath: string, p: string): string {
 }
 
 /** Extract the file the action targets from a tool payload, across common shapes. */
-function targetPath(projectPath: string, payload: Record<string, unknown>): string | null {
+export function targetPath(projectPath: string, payload: Record<string, unknown>): string | null {
   const input = (payload.tool_input ?? payload.toolInput ?? payload) as Record<string, unknown>;
   const candidate =
     input.file_path ?? input.filePath ?? input.path ?? input.notebook_path ?? input.notebookPath;
