@@ -19,4 +19,4 @@
 - [x] 2.4 Manual verification: real Claude Code run receives the note on its first edit of `src/pricing.js`
 - [x] 2.5 Docs: `docs/hooks.md`, CHANGELOG
 - [x] 2.6 Write the discipline reports under reports/
-- [ ] 2.7 Archive the change within the same PR
+- [x] 2.7 Archive the change within the same PR
