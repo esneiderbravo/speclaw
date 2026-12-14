@@ -132,3 +132,40 @@ test("a denied edit gets no context, and the hook can be turned off", async (t) 
   write(root, "lawbook/config.yaml", "hooks:\n  disabled: [pre:edit-context]\n");
   assert.equal((await pre("src/cart.ts")).hookSpecificOutput, undefined);
 });
+
+// Covers: req~first-edit-context~1
+test("context stays on when pre:laws is off: the bloqueo law does not block, the facts still come", async (t) => {
+  const root = await shop(t);
+  clearLawCache();
+  clearEditContextSeen();
+  writeLawManifest(root, {
+    version: 1,
+    laws: [
+      {
+        id: "law~frozen~1",
+        title: "Frozen",
+        severity: "error",
+        scope: ["src/price.ts"],
+        prose: "price.ts is frozen",
+        verification: { kind: "path" },
+        enforcement: "bloqueo",
+        source: { file: "LAWS.md" },
+      },
+    ],
+  });
+  write(root, "lawbook/config.yaml", "hooks:\n  disabled: [pre:laws]\n");
+  const check = captureTools(registerFoundation).get("speclaw_check")!;
+  const res = JSON.parse(
+    (
+      (await check.handler({
+        projectPath: root,
+        event: "PreToolUse",
+        toolName: "Edit",
+        payload: { tool_name: "Edit", tool_input: { file_path: "src/price.ts" } },
+      })) as { content: Array<{ text: string }> }
+    ).content[0]!.text,
+  ) as { verdict: string; hookSpecificOutput?: { additionalContext: string } };
+  assert.equal(res.verdict, "allow");
+  assert.match(res.hookSpecificOutput?.additionalContext ?? "", /imported by/);
+  assert.doesNotMatch(res.hookSpecificOutput?.additionalContext ?? "", /law~frozen~1/);
+});

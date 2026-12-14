@@ -38,11 +38,11 @@ export async function withFirstEditContext(
     const ctx = editContext(projectPath, file);
     if (!ctx) return result;
     const text = formatEditContext(ctx);
-    const reason = result.reason ? `${result.reason}\n${text}` : text;
+    // Only the graph facts reach the agent here: a `feedback` law's citation
+    // already arrives after the edit (`post:laws`), and must not come twice.
     return {
       ...result,
-      reason,
-      hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: reason },
+      hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text },
     };
   } catch {
     return result;

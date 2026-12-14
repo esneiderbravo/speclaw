@@ -805,3 +805,9 @@ test("compileHooks installs only the enabled hooks", () => {
   assert.ok(!(bare.byEvent.PostToolUse ?? []).some((g) => g.matcher === NUDGE_MATCHER));
   assert.ok(!(bare.byEvent.Stop ?? []).some((g) => g.hooks.some((h) => "command" in h)));
 });
+
+// Covers: req~first-edit-context~1
+test("the minimal profile compiles no PreToolUse group without a bloqueo law", () => {
+  const { byEvent } = compileHooks(manifest([]), new Set(HOOK_PROFILES.minimal));
+  assert.equal(byEvent.PreToolUse, undefined);
+});

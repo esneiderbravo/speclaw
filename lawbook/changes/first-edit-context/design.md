@@ -21,6 +21,10 @@ symbols by distinct calling files, and the importers that match the test globs. 
 including `openDb` on this repo; the transitive `affectedTests` took 0.8–1.3 s and is left out —
 the note points at `speclaw affected-tests --file <path>` instead.
 
+A file is marked as seen before the query, so a failing or slow query is not retried on every
+edit — and so a file that is new or unindexed at its first edit gets no context later in that
+session either. Accepted: its importers are, by construction, few or none yet.
+
 ## When it says nothing
 
 A denied edit (the law's reason is what matters), a file not in the index (a new file), a file
