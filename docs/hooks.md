@@ -7,6 +7,7 @@ any one off.
 | Id | Event | What it does | `minimal` |
 |---|---|---|---|
 | `pre:laws` | `PreToolUse` (edits) | blocks an edit a `bloqueo` law forbids | ✓ |
+| `pre:edit-context` | `PreToolUse` (edits) | before the first edit of a file in a session: its importers, called symbols and direct tests, from the index — never blocks | — |
 | `post:laws` | `PostToolUse` (edits) | tells the agent which `feedback` laws an edit touched | ✓ |
 | `post:compass-nudge` | `PostToolUse` (Read/Grep/Glob/Bash) | Compass-first and test-run nudges | — ¹ |
 | `post:doc-hint` | `PostToolUse` (edits, Bash) | what the change's level owes, while the agent edits | — |
