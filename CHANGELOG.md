@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.8] — 2026-12-14
+
+### Added
+
+- Compass context before the first edit of a file (hook `pre:edit-context`, on
+  in the `standard` profile). On the agent's first allowed edit of an indexed
+  file in a session, `speclaw_check` adds a few lines to its context — the
+  files that import it, its symbols other files call, the tests that import
+  it — straight from the index, with no permission decision and no extra turn.
+  Later edits of the same file add nothing. In an A/B with Claude Code (3 runs
+  per arm) it added no time — median 44.8 s vs 47.6 s without, within the
+  spread — with the same hidden-test results.
+
 ## [2.1.7] — 2026-12-11
 
 ### Added

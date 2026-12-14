@@ -134,7 +134,7 @@ test("doctor names the hook profile and warns when bloqueo laws lose pre:laws", 
       .find((c) => c.id === "cfg.hooks")!;
   const std = await hooksOf();
   assert.equal(std.status, "ok");
-  assert.match(std.detail ?? "", /^standard profile \(default\), 10\/10 hooks enabled$/);
+  assert.match(std.detail ?? "", /^standard profile \(default\), 11\/11 hooks enabled$/);
 
   writeLawManifest(root, {
     version: 1,

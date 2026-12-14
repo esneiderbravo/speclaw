@@ -61,6 +61,7 @@ test("compileHooks maps each enforcement type to its event", () => {
 test("compileHooks excludes a law with a malformed glob and reports it", () => {
   const { byEvent, invalid } = compileHooks(
     manifest([lawOf({ id: "law~bad~1", enforcement: "bloqueo", scope: ["src/[oops"] })]),
+    (id) => id !== "pre:edit-context",
   );
   assert.equal(invalid.length, 1);
   assert.equal(invalid[0]?.lawId, "law~bad~1");
@@ -184,6 +185,8 @@ test("installHooks never clobbers an unparseable settings file", (t) => {
 test("compileHooks always emits the Read|Grep|Glob|Bash PostToolUse nudge entry, even with zero laws", () => {
   const { byEvent } = compileHooks(manifest([]));
   assert.deepEqual(Object.keys(byEvent), [
+    // The first-edit context needs PreToolUse even with no blocking law.
+    "PreToolUse",
     "PostToolUse",
     "PostToolUseFailure",
     "Stop",
@@ -282,7 +285,8 @@ test("installHooks with zero laws installs the nudge, keeps foreign entries, and
       (g) => g.matcher === "Read|Grep|Glob|Bash" && g.hooks.some((h) => h.server === "speclaw"),
     ),
   );
-  assert.ok(!settings.hooks.PreToolUse);
+  // No blocking law, but the first-edit context still reads PreToolUse.
+  assert.ok(settings.hooks.PreToolUse?.some((g) => g.hooks.some((h) => h.server === "speclaw")));
 
   const report = emptyReport();
   installHooks(root, ["claude"], manifest([]), report, { baselines: { ...record } });
@@ -800,4 +804,10 @@ test("compileHooks installs only the enabled hooks", () => {
   const bare = compileHooks(laws, (id) => id !== "stop:ship" && id !== "post:compass-nudge");
   assert.ok(!(bare.byEvent.PostToolUse ?? []).some((g) => g.matcher === NUDGE_MATCHER));
   assert.ok(!(bare.byEvent.Stop ?? []).some((g) => g.hooks.some((h) => "command" in h)));
+});
+
+// Covers: req~first-edit-context~1
+test("the minimal profile compiles no PreToolUse group without a bloqueo law", () => {
+  const { byEvent } = compileHooks(manifest([]), new Set(HOOK_PROFILES.minimal));
+  assert.equal(byEvent.PreToolUse, undefined);
 });

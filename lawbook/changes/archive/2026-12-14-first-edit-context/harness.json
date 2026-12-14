@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "change": "first-edit-context",
+  "stage": "done",
+  "level": 2,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-14T14:56:34.270Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: PreToolUse additionalContext probe, diff-context/affectedTests latency"
+    },
+    {
+      "at": "2026-12-14T14:56:34.590Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; edit-context query + hook; A/B on vs off; 387/387"
+    },
+    {
+      "at": "2026-12-14T14:56:34.913Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; edit-context query + hook; A/B on vs off; 387/387"
+    },
+    {
+      "at": "2026-12-14T14:56:35.236Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; edit-context query + hook; A/B on vs off; 387/387"
+    },
+    {
+      "at": "2026-12-14T14:58:29.331Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: api.md owed for the PreToolUse result contract"
+    },
+    {
+      "at": "2026-12-14T14:59:08.293Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: api.md (PreToolUse contract, no permissionDecision on any path), facts-only context, docstring, tests for minimal and pre:laws off; 72/72"
+    },
+    {
+      "at": "2026-12-14T15:00:27.344Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS"
+    },
+    {
+      "at": "2026-12-14T15:00:27.669Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-14: check/build exit 0, 72/72 contract tests, 387/387 affected; A/B on vs off; live claude -p"
+    },
+    {
+      "at": "2026-12-14T15:00:28.441Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

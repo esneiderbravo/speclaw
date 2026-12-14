@@ -59,9 +59,11 @@ export interface CheckResult {
    */
   nudge?: string;
   /**
-   * Claude Code hook output for `PostToolUse` / `PostToolUseFailure` only, present when there is a
-   * `reason`: the `additionalContext` is what reaches the agent's
-   * context from an `mcp_tool` hook. Never carries a `permissionDecision`.
+   * Claude Code hook output: on `PostToolUse` / `PostToolUseFailure` when there
+   * is a `reason`, and on an allowed `PreToolUse` that carries the first-edit
+   * context (see `edit-context-hook.ts`). Its `additionalContext` is what
+   * reaches the agent's context from an `mcp_tool` hook. Never carries a
+   * `permissionDecision`.
    */
   hookSpecificOutput?: { hookEventName: string; additionalContext: string };
 }
@@ -169,7 +171,7 @@ function toRelPosix(projectPath: string, p: string): string {
 }
 
 /** Extract the file the action targets from a tool payload, across common shapes. */
-function targetPath(projectPath: string, payload: Record<string, unknown>): string | null {
+export function targetPath(projectPath: string, payload: Record<string, unknown>): string | null {
   const input = (payload.tool_input ?? payload.toolInput ?? payload) as Record<string, unknown>;
   const candidate =
     input.file_path ?? input.filePath ?? input.path ?? input.notebook_path ?? input.notebookPath;

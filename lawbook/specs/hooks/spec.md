@@ -39,3 +39,24 @@ WHEN `speclaw verify` meets a `deps` or `graph` law whose `from`, `to` or `toNot
 - Given a `deps` law whose `from` is `^(src/+)+x` among three other laws
 - When `speclaw verify` runs
 - Then that law is skipped as `unsafe-pattern` (`from: nested quantifier…`) and the three others are evaluated
+
+### Requirement: Compass context before the first edit of a file `req~first-edit-context~1`
+
+Needs: impl, itest
+
+WHEN the agent is about to edit an indexed file for the first time in a session and no law denies the edit, the system SHALL add to the agent's context, without a permission decision, the files that import it, its symbols other files call, and the tests that import it directly, from the Compass index; it SHALL add nothing for a later edit of the same file, a denied edit, a file nothing refers to, or when `pre:edit-context` is off.
+
+#### Scenario: A shared module
+- Given `src/price.ts` is imported by `src/cart.ts` and `src/orders.ts` and by `test/price.test.ts`
+- When the agent first edits `src/price.ts`
+- Then its context lists both importers, `discount` with its caller count, and the test, and the edit proceeds under the agent's own permission flow
+
+#### Scenario: The second edit of the same file
+- Given the agent already got the context for `src/price.ts` in this session
+- When it edits `src/price.ts` again
+- Then nothing is added
+
+#### Scenario: A denied edit
+- Given a `bloqueo` law forbids editing `src/price.ts`
+- When the agent tries to edit it
+- Then the edit is denied and no context is added

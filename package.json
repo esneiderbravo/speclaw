@@ -1,6 +1,6 @@
 {
   "name": "@esneiderbravo/speclaw",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "publishConfig": {
     "access": "public"
   },
