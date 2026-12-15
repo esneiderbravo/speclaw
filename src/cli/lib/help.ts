@@ -26,6 +26,7 @@ Compass (code intelligence — the same surface agents use via MCP)
   index                    (Re)build the local code graph (--force / --prune / --json)
   session-start            Silent, fail-safe refresh of an existing index (SessionStart hook)
   ship-on-stop             Ship the branch's change when work changed (Stop hook)
+  session-resume           Where the active change stands (SessionStart after compact/resume)
   measure-diff             Measure the branch diff's level into the cache (edit hook job)
   reindex-file [paths...]  Silent re-index of edited files (PostToolUse hook; stdin JSON)
   watch                    Keep the index fresh on file changes
@@ -190,6 +191,16 @@ Keep the Compass index fresh: re-index changed files until interrupted (Ctrl-C).
 The Claude Code Stop hook. On a feature branch whose work changed since the
 last ship, runs \`speclaw ship\` for the change named after the branch. Prints
 nothing on stdout; a failing gate goes to stderr with exit 2 once.
+`,
+  },
+  {
+    name: "session-resume",
+    usage: `Usage: speclaw session-resume
+
+The Claude Code SessionStart hook for "compact" and "resume": prints where the
+active change stands — its Cortex stage, open questions, and what its level
+still owes — so an agent whose context was compacted picks up where it was.
+Prints nothing with no active change or with the session:resume-brief hook off.
 `,
   },
   {

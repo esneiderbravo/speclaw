@@ -145,6 +145,22 @@ export const SHIP_ON_STOP_MARKER = "speclaw ship-on-stop";
  */
 export const SHIP_ON_STOP_COMMAND = speclawCommand("ship-on-stop");
 
+/** Substring every session-resume command contains: the merge identity of that hook. */
+export const SESSION_RESUME_MARKER = "speclaw session-resume";
+
+/**
+ * The POSIX `sh` command the `SessionStart` hook runs after a compaction or a
+ * resume: it prints where the active change stands, and that stdout enters the
+ * agent's context. Guarded on `lawbook/`, like the ship hook.
+ */
+export const SESSION_RESUME_COMMAND = speclawCommand("session-resume");
+
+/** Seconds the resume brief may take (reads lawbook/ and one git branch). */
+const SESSION_RESUME_TIMEOUT = 10;
+
+/** `SessionStart` sources after which the agent has lost its context. */
+const SESSION_RESUME_MATCHER = "compact|resume";
+
 /** Seconds the Stop hook may run: the project's own gates run inside it. */
 const SHIP_ON_STOP_TIMEOUT = 600;
 
@@ -159,9 +175,12 @@ const REINDEX_TIMEOUT_SECONDS = 10;
  * @param sub - The top-level speclaw command the hook runs.
  * @returns The POSIX `sh` command string.
  */
-export function speclawCommand(sub: "session-start" | "reindex-file" | "ship-on-stop"): string {
+export function speclawCommand(
+  sub: "session-start" | "session-resume" | "reindex-file" | "ship-on-stop",
+): string {
   // Covers: req~edit-reindex-hook~1
-  const ship = sub === "ship-on-stop";
+  // These hooks speak to the agent through stdout, and need lawbook/, not the index.
+  const ship = sub === "ship-on-stop" || sub === "session-resume";
   const run =
     `if [ -x node_modules/.bin/speclaw ]; then node_modules/.bin/speclaw ${sub}; ` +
     `elif command -v speclaw >/dev/null 2>&1; then speclaw ${sub}; ` +
@@ -278,6 +297,7 @@ export function isSpeclawHook(h: unknown): boolean {
     typeof o?.command === "string" &&
     (o.command.includes(SESSION_START_MARKER) ||
       o.command.includes(SHIP_ON_STOP_MARKER) ||
+      o.command.includes(SESSION_RESUME_MARKER) ||
       o.command.includes(REINDEX_FILE_MARKER) ||
       o.command.includes(LEGACY_SESSION_START_MARKER))
   );
@@ -387,6 +407,15 @@ export function compileHooks(
         ],
       },
     ];
+  // Covers: req~resume-brief~1
+  // Its own group: the reindex hook discards its output, this one speaks.
+  if (on("session:resume-brief"))
+    (byEvent.SessionStart ??= []).push({
+      matcher: SESSION_RESUME_MATCHER,
+      hooks: [
+        { type: "command", command: SESSION_RESUME_COMMAND, timeout: SESSION_RESUME_TIMEOUT },
+      ],
+    });
 
   return { byEvent, invalid };
 }

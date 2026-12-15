@@ -107,6 +107,8 @@ async function dispatch(
       return (await import("./commands/index-build.js")).runWatch(flags);
     case "session-start":
       return (await import("./commands/session-start.js")).runSessionStart();
+    case "session-resume":
+      return (await import("./commands/session-resume.js")).runSessionResume();
     case "reindex-file":
       // Raw argv: the shared flag parser would read `-- <path>` as a flag value.
       return (await import("./commands/reindex-file.js")).runReindexFile(process.argv.slice(3));
@@ -177,7 +179,12 @@ async function main(): Promise<void> {
   await maybeHeader(cmd, flags);
   await dispatch(cmd, flags);
   // The SessionStart and edit hooks must stay silent: no update notice either.
-  if (["session-start", "reindex-file", "ship-on-stop", "measure-diff"].includes(cmd ?? "")) return;
+  if (
+    ["session-start", "session-resume", "reindex-file", "ship-on-stop", "measure-diff"].includes(
+      cmd ?? "",
+    )
+  )
+    return;
   await maybeNotifyUpdate(cmd);
 }
 
