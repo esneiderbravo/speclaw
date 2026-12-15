@@ -64,9 +64,11 @@ Reading the settings adds about 0.005 ms to each `speclaw_check` call (p50 0.006
 
 A `bloqueo` law is enforced on the agent's edit tools and on Bash commands that write the file:
 write redirections (a heredoc's `cat > f` included), `tee`, `sed -i` / `perl -i`, `cp` / `mv` /
-`install`, `rm`, `touch`, `truncate`, `dd of=` — following a `cd` earlier in the same command.
-Reading (`cat`, `grep`) and copying the file elsewhere are not blocked. Not seen: writes from
-inside an interpreter (`python -c`, `node -e`) and paths held in variables, `~` or globs.
+`install`, `rm`, `touch`, `truncate`, `dd of=`, `xargs <writer>` — following a `cd` earlier in the
+same command, and inside `bash -c` / `sh -c` scripts. Reading (`cat`, `grep`) and copying the file
+elsewhere are not blocked. Not seen: writes from inside an interpreter (`python -c`, `node -e`),
+`eval`, process substitution, paths held in variables, `~` or globs, and less common writers
+(`ln`, `curl -o`, `git checkout -- <file>`).
 
 The deny reaches Claude Code as `permissionDecision: "deny"` with the law's citation. speclaw never
 returns `allow` or `ask`: an allowed call stays under the agent's own permission flow.

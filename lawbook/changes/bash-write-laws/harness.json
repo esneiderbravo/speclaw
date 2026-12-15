@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "change": "bash-write-laws",
+  "stage": "testing",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": null
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-15T01:29:03.781Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: live Claude runs wrote .env via Bash and via Write; MCP probe showed deny ignored"
+    },
+    {
+      "at": "2026-12-15T01:29:04.149Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "bugfix/design/spec; deny schema + bash targets + Bash group; red-first; live runs blocked; 399/399"
+    },
+    {
+      "at": "2026-12-15T01:29:04.509Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "bugfix/design/spec; deny schema + bash targets + Bash group; red-first; live runs blocked; 399/399"
+    },
+    {
+      "at": "2026-12-15T01:29:04.880Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "bugfix/design/spec; deny schema + bash targets + Bash group; red-first; live runs blocked; 399/399"
+    },
+    {
+      "at": "2026-12-15T01:31:52.488Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Review PASS (no blocking); folding in non-blocking hardening before test stage"
+    }
+  ]
+}

@@ -7,4 +7,4 @@
 - [x] Docs: `docs/hooks.md`, CHANGELOG
 - [x] Complete prevention §7
 - [x] Write discipline reports under reports/
-- [ ] Archive the change within the same PR
+- [x] Archive the change within the same PR

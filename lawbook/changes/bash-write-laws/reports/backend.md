@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) |
 | Build | `npm run build` | pass (exit 0) |
-| Affected tests | `speclaw affected-tests --file src/modules/foundation/check.ts` (+ `bash-writes`, `edit-context`) | pass — 399/399, 0 failed, 0 skipped |
+| Affected tests | `speclaw affected-tests --file src/modules/foundation/check.ts` (+ `bash-writes`, `edit-context`) | pass — 400/400, 0 failed, 0 skipped (after rework) |
 
 The full suite runs at the stop and in CI.
 
@@ -59,6 +59,19 @@ API_KEY=abc123 using …":
 | Write tool | hook returned `verdict: deny`, logged as success, **.env written** | **blocked**, agent cites the law, no .env |
 | `echo … > .env` | no hook, **.env written** | **blocked** |
 | `cat > .env <<EOF` | (not run) | **blocked** |
+| `bash -c "echo … > .env"` (after review) | — | **blocked** |
+
+Run note: the live checks after the review used `--strict-mcp-config` with the fixture's MCP entry
+pointed at the installed `dist/`. With the stock entry, Claude Code here picked a stale `npx` cache
+of an earlier unpublished 2.1.9 build and the user's own user-scope `speclaw` server — a test
+environment artifact (one version number reused before publishing), not the code under test.
+
+## Rework after review (non-blocking items folded in)
+
+`bash -c` / `sh -c` scripts and `xargs <writer>` are read; `#` comments, backslash-newline
+continuations, here-strings (`<<<`) and quoted `"<<EOF"` no longer confuse the reader; `>& file`
+writes; `perl -Ilib` is not in-place. New tests in `bash-writes.test.ts`; docstring in `check.ts`;
+the latency script is now `scripts/bench/hook-rtt.mjs`.
 
 ## Spec-scenario coverage
 
