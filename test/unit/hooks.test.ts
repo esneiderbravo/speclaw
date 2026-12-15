@@ -86,7 +86,9 @@ test("mergeHooks preserves foreign entries and is idempotent", () => {
   const speclawGroups = twice.PreToolUse!.filter((g) =>
     g.hooks.some((h) => serverOf(h) === "speclaw"),
   );
-  assert.equal(speclawGroups.length, 1);
+  // One per compiled group (edits, and Bash for the blocking laws) — never doubled.
+  assert.equal(speclawGroups.length, byEvent.PreToolUse!.length);
+  assert.equal(byEvent.PreToolUse!.length, 2);
 });
 
 test("mergeHooks drops a stale speclaw entry when the event is no longer generated", () => {
@@ -810,4 +812,19 @@ test("compileHooks installs only the enabled hooks", () => {
 test("the minimal profile compiles no PreToolUse group without a bloqueo law", () => {
   const { byEvent } = compileHooks(manifest([]), new Set(HOOK_PROFILES.minimal));
   assert.equal(byEvent.PreToolUse, undefined);
+});
+
+// Covers: req~bash-write-laws~1
+test("bloqueo laws also install a PreToolUse Bash group; none without them", () => {
+  const withLaw = compileHooks(
+    manifest([lawOf({ id: "law~b~1", enforcement: "bloqueo", scope: ["**/.env"] })]),
+  ).byEvent;
+  assert.ok(withLaw.PreToolUse?.some((g) => g.matcher === "Bash"));
+  const noLaw = compileHooks(manifest([])).byEvent;
+  assert.ok(!noLaw.PreToolUse?.some((g) => g.matcher === "Bash"));
+  const lawsOff = compileHooks(
+    manifest([lawOf({ id: "law~b~1", enforcement: "bloqueo", scope: ["**/.env"] })]),
+    (id) => id !== "pre:laws",
+  ).byEvent;
+  assert.ok(!lawsOff.PreToolUse?.some((g) => g.matcher === "Bash"));
 });

@@ -15,6 +15,7 @@ import {
 import { compassNudge, isNudgeEvent } from "./compass-nudge.js";
 import { testNudge } from "./test-nudge.js";
 import { HookId, hookSettings } from "./hook-profile.js";
+import { bashWriteTargets } from "./bash-writes.js";
 
 // The evaluator behind the `speclaw_check` tool and the `speclaw check` CLI. It
 // answers one question — "does this pending or completed action break a law?" —
@@ -65,7 +66,13 @@ export interface CheckResult {
    * reaches the agent's context from an `mcp_tool` hook. Never carries a
    * `permissionDecision`.
    */
-  hookSpecificOutput?: { hookEventName: string; additionalContext: string };
+  hookSpecificOutput?:
+    | { hookEventName: string; additionalContext: string }
+    | {
+        hookEventName: "PreToolUse";
+        permissionDecision: "deny";
+        permissionDecisionReason: string;
+      };
 }
 
 /**
@@ -242,6 +249,19 @@ export function checkAction(args: CheckArgs): CheckResult {
       ...(reason && isContextEvent(args.event)
         ? { hookSpecificOutput: { hookEventName: args.event, additionalContext: reason } }
         : {}),
+      // Covers: req~bash-write-laws~1
+      // Claude Code reads an `mcp_tool` hook's result as hook output: a deny
+      // stops the call only in its own schema. Never `allow` or `ask` — an
+      // allowed call stays under the agent's own permission flow.
+      ...(args.event === "PreToolUse" && r.verdict === "deny"
+        ? {
+            hookSpecificOutput: {
+              hookEventName: "PreToolUse" as const,
+              permissionDecision: "deny" as const,
+              permissionDecisionReason: r.reason ?? "Blocked by a speclaw law",
+            },
+          }
+        : {}),
       elapsedMs: performance.now() - start,
     };
   };
@@ -273,6 +293,36 @@ export function checkAction(args: CheckArgs): CheckResult {
       return done({
         verdict: "allow",
         evaluated: ids.map((id) => ({ lawId: id, severity: "info", passed: true })),
+      });
+    }
+
+    // A shell command can write a file as surely as the Edit tool: the same
+    // `bloqueo` laws hold for the files it writes (see bash-writes.ts).
+    if (args.event === "PreToolUse" && (args.toolName ?? args.payload.tool_name) === "Bash") {
+      const input = (args.payload.tool_input ?? {}) as Record<string, unknown>;
+      const command = typeof input.command === "string" ? input.command : "";
+      const hits: Array<{ law: Law; file: string }> = [];
+      for (const file of bashWriteTargets(command, args.projectPath)) {
+        for (const il of laws) {
+          if (
+            il.law.enforcement === "bloqueo" &&
+            hasBackend(il.law) &&
+            matchCompiled(il.scope, file)
+          )
+            hits.push({ law: il.law, file });
+        }
+      }
+      if (hits.length === 0) return done({ verdict: "allow", evaluated: [] });
+      return done({
+        verdict: "deny",
+        evaluated: hits.map(({ law, file }) => ({
+          lawId: law.id,
+          severity: law.severity,
+          passed: false,
+          message: cite(law),
+          file,
+        })),
+        reason: `Blocked by ${hits.map(({ law, file }) => `${cite(law)} — this command writes \`${file}\``).join("; ")}`,
       });
     }
 
