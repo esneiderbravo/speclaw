@@ -5,6 +5,18 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.10] — 2026-12-15
+
+### Added
+
+- After a context compaction or a resumed session, the agent is told where the
+  work stands: the active change, its Cortex stage, tasks, rework count and
+  pending verdicts, the human's open questions, and what its level still owes
+  (`speclaw session-resume`, run by a `SessionStart` hook for `compact` and
+  `resume`; hook id `session:resume-brief`). Read from `lawbook/` — nothing is
+  saved before the compaction. Verified with a real Claude Code `/compact` and
+  `--resume`.
+
 ## [2.1.9] — 2026-12-15
 
 ### Security
