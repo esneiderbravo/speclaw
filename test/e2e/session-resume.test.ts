@@ -70,6 +70,14 @@ test(
     fs.writeFileSync(harness, "{ not json");
     const broken = runCli(["session-resume"], { cwd: root });
     assert.equal(broken.code, 0);
-    assert.doesNotMatch(broken.stdout, /Cortex:/);
+    assert.equal(broken.stdout, "", "a broken harness makes the hook silent, never noisy");
+
+    // An unmeasured change is not reported as level 3 owing everything.
+    fs.rmSync(harness);
+    fs.rmSync(path.join(root, "lawbook", "changes", "coupons", "change.json"));
+    assert.match(
+      runCli(["session-resume"], { cwd: root }).stdout,
+      /- level: not measured yet \(the Stop hook measures it from the diff\)/,
+    );
   },
 );

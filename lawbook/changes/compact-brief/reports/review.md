@@ -1,10 +1,20 @@
 # Review: compact-brief
-Verdict: FAIL
+Verdict: PASS
 ## Blocking
-- lawbook/changes/compact-brief/reports/ — no `api.md`. The change adds a public CLI command (`speclaw session-resume`, src/cli/commands/session-resume.ts:10) and a new hook contract with Claude Code: the `SessionStart` group `compact|resume`, timeout 10 (src/modules/foundation/hooks.ts:156-162, 410-418). Its stdout goes straight into the agent's context, it always exits 0, it prints nothing when off or idle, and it has a merge identity (`SESSION_RESUME_MARKER`). change.json records `touchesPublicApi: true`, and bash-write-laws was held to `api.md` for its hook result contract. Under ai-specs/rules/spec-reports-disciplines.md §2, `backend.md` does not substitute. Fix: write `reports/api.md` covering the command and its hook entry (event, matcher, timeout, `[ -d lawbook ]` guard, `node_modules/.bin` first), the stdout shape (header line, `- Cortex:` / `- waiting on the human:` / `- next:` / `- level N:` lines), and the exit-code guarantee (always 0; silent with no change, hook off, minimal profile, or an error). Also say how it was exercised: the e2e test in a tmpRepo and the live `claude --resume` and `/compact` runs in a fresh fixture repo, with no real data touched.
+- none. The rework 1 fix is in place: reports/api.md:5-24 documents the contract — the command, the `SessionStart` hook entry (matcher `compact|resume`, timeout 10, `[ -d lawbook ]` guard, `node_modules/.bin` first, merge marker), the stdout shape for each input, and the exit-0/silent guarantees. reports/api.md:26-34 says how it was exercised (e2e in a tmpRepo, live `--resume`/`/compact` in a throwaway `/tmp` repo) and how it stayed isolated.
 ## Non-blocking
-- src/modules/lawbook/resume.ts:594-597 — the comment "an unmeasured change: level 0" is wrong. `confirmedLevel` (levels.ts:499) returns 3 when there is no record, so an unmeasured change is reported as `level 3` and owes every artifact. The catch only covers a malformed change.json. Fix either the comment or the fallback.
-- test/e2e/session-resume.test.ts:38-50 — no assertion on the open-questions line (`- waiting on the human:`), which req~resume-brief~1 names. No test for the error path either (silent, exit 0, e.g. a corrupt harness.json).
-- src/cli/commands/session-resume.ts:14 — `process.removeAllListeners("warning")` runs after `hookEnabled`. That is fine because the sqlite-bearing modules are imported later. Note it if hook-profile ever imports Compass.
-- reports/performance.md:5-6 — 6 runs on a tiny fixture. The bound on a large repo comes from the code path: a readdir of lawbook/changes, a ceremony-record read per change, two git spawns, and no diff measurement (`pendingArtifacts` without `files` reads cached signals, ship.ts:892-894). Worth one sentence in the report.
-- Verified OK, no action: resumeBrief and its callees are read-only (no scaffold, no measure, no marker write). lawbook imports cortex and cortex does not import lawbook, so there is no cycle. `session-resume` is excluded from the update notice (cli/index.ts:182) and is not in HEADER_COMMANDS. `isSpeclawHook` recognises the marker, so merges stay idempotent. The delta spec keeps all 4 canonical requirements and their 9 scenarios and adds req~resume-brief~1. Tests use tmpRepo, and the e2e tests have a skip guard for an unbuilt CLI. Task 2.6 (archive) is open, as expected before archive.
+- reports/api.md:14-15 — the stdout table does not list the two level-line variants added in rework: `- level: not measured yet …` (src/modules/lawbook/resume.ts:36-38) and `- level: unreadable change.json` (resume.ts:44-46). Add them to the contract table.
+- test/e2e/session-resume.test.ts:70-73 — on a broken harness.json the test only asserts exit 0 and no `Cortex:` line. It does not pin whether the brief degrades to the header plus level line or goes fully silent through the command's catch (session-resume.ts:18). Either is within the contract; the test name says "silent" but does not assert it.
+- No test covers the unmeasured or malformed `change.json` branches in resume.ts:36-47.
+- Verified, no action needed:
+  - The fix comes before `confirmedLevel`'s default of 3 (resume.ts:34-39).
+  - The new e2e test checks the open-questions line (test/e2e/session-resume.test.ts:61-68).
+  - performance.md:12-15 states the bound on a large repo, which matches the code (ship.ts:892-894: cached signals, no diff).
+  - Rest still holds from the first review:
+    - Read-only path.
+    - No lawbook/cortex cycle.
+    - stdout stays clean (cli/index.ts update-notice exclusion, not a header command).
+    - Merge identity via `SESSION_RESUME_MARKER`.
+    - Delta spec keeps all 4 canonical requirements and their 9 scenarios.
+    - Tests run in tmpRepo with a skip guard for an unbuilt CLI.
+  - Task 2.6 (archive) is still open, as expected before archive.

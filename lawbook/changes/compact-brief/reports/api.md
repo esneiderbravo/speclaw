@@ -13,6 +13,8 @@ the project directory.
 |---|---|---|
 | Active change with a Cortex harness | `speclaw · resuming the change \`<c>\` (state from lawbook/):` then `- Cortex: <status line>`, `- waiting on the human: …` (only with open questions), `- next: \`cortex\` action \`brief\` (change \`<c>\`) …`, `- level <n>: still owed — <paths>` or `nothing owed yet` | 0 |
 | Active change without a harness | the first line and the `- level …` line | 0 |
+| Active change not measured yet (no `change.json`) | the level line reads `- level: not measured yet (the Stop hook measures it from the diff)` | 0 |
+| Malformed `change.json` | the level line reads `- level: unreadable change.json` | 0 |
 | No `lawbook/`, no active change, or several with none matching the branch | nothing | 0 |
 | `session:resume-brief` off (config or `SPECLAW_HOOK_PROFILE` / `SPECLAW_DISABLED_HOOKS`) | nothing | 0 |
 | Any error | nothing | 0 |

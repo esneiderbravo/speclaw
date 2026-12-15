@@ -1,7 +1,7 @@
 {
   "version": 1,
   "change": "compact-brief",
-  "stage": "implementing",
+  "stage": "reviewing",
   "level": 3,
   "iteration": 1,
   "maxRework": 3,
@@ -45,6 +45,13 @@
       "to": "implementing",
       "op": "rework",
       "note": "Review FAIL: api.md (written in parallel, now committed); non-blocking: unmeasured level, tests"
+    },
+    {
+      "at": "2026-12-15T14:41:19.529Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: api.md, unmeasured level, open questions + broken harness tests"
     }
   ]
 }
