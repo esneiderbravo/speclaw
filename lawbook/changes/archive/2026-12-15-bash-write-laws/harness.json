@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "bash-write-laws",
-  "stage": "testing",
+  "stage": "done",
   "level": 2,
   "iteration": 0,
   "maxRework": 3,
   "verdicts": {
     "review": "PASS",
-    "test": null
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -45,6 +45,20 @@
       "to": "testing",
       "op": "advance",
       "note": "Review PASS (no blocking); folding in non-blocking hardening before test stage"
+    },
+    {
+      "at": "2026-12-15T01:38:20.493Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-15: check/build exit 0, 400/400 affected; live claude bypassPermissions: Write, echo>, heredoc, bash -c all blocked; hook rtt p50 0.18ms"
+    },
+    {
+      "at": "2026-12-15T01:38:25.098Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }
