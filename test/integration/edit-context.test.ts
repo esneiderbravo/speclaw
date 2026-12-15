@@ -127,7 +127,10 @@ test("a denied edit gets no context, and the hook can be turned off", async (t) 
     ) as { verdict: string; hookSpecificOutput?: unknown };
   const denied = await pre("src/price.ts");
   assert.equal(denied.verdict, "deny");
-  assert.equal(denied.hookSpecificOutput, undefined);
+  const out = denied.hookSpecificOutput as
+    { permissionDecision?: string; additionalContext?: string } | undefined;
+  assert.equal(out?.permissionDecision, "deny");
+  assert.equal(out?.additionalContext, undefined, "no context on a denied edit");
 
   write(root, "lawbook/config.yaml", "hooks:\n  disabled: [pre:edit-context]\n");
   assert.equal((await pre("src/cart.ts")).hookSpecificOutput, undefined);

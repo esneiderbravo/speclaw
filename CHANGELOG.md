@@ -5,6 +5,24 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.9] — 2026-12-15
+
+### Security
+
+- `bloqueo` laws now actually block in Claude Code. The `speclaw_check` hook
+  returned a deny as speclaw's own `{ verdict: "deny" }`, which Claude Code
+  reads as a hook with no decision: the write went through (a real run wrote
+  `.env` under the scaffolded `no-secrets-in-repo` law). A deny now carries
+  `permissionDecision: "deny"` with the law's citation; speclaw never returns
+  `allow` or `ask`.
+- `bloqueo` laws also hold for shell writes. With such a law installed, a
+  `PreToolUse` hook on `Bash` reads the files a command writes — redirections
+  and heredocs, `tee`, `sed -i` / `perl -i`, `cp` / `mv` / `install`, `rm`,
+  `touch`, `truncate`, `dd of=`, after any `cd` — and denies a protected one.
+  Reads and copies elsewhere pass. Writes from inside `python -c` / `node -e`
+  and paths in variables are not seen ([`docs/hooks.md`](docs/hooks.md)).
+  Measured cost: 0.14 ms per Bash call.
+
 ## [2.1.8] — 2026-12-14
 
 ### Added

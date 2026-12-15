@@ -244,6 +244,9 @@ const FAILURE_HOOK: SpeclawHook = {
   input: { ...SPECLAW_HOOK_INPUT, payload: { ...SPECLAW_HOOK_INPUT.payload, error: "${error}" } },
 };
 
+/** Tool-name matcher for shell commands, whose file writes the blocking laws check. */
+const BASH_MATCHER = "Bash";
+
 /** Tool-name matcher for the failed calls the test-run nudge watches. */
 export const FAILURE_MATCHER = "Bash";
 
@@ -340,6 +343,11 @@ export function compileHooks(
   // One PreToolUse call serves both the blocking laws and the first-edit context.
   if ((hasBloqueo && on("pre:laws")) || on("pre:edit-context"))
     byEvent.PreToolUse = [{ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] }];
+  // Covers: req~bash-write-laws~1
+  // A shell command writes files too (`sed -i`, `>`, a heredoc): the blocking
+  // laws read it before it runs. Only when such a law exists — no cost otherwise.
+  if (hasBloqueo && on("pre:laws"))
+    (byEvent.PreToolUse ??= []).push({ matcher: BASH_MATCHER, hooks: [{ ...SPECLAW_HOOK }] });
   const post: HookGroup<SpeclawHook | SpeclawCommandHook>[] = [];
   if (hasFeedback && on("post:laws"))
     post.push({ matcher: MUTATION_MATCHER, hooks: [{ ...SPECLAW_HOOK }] });

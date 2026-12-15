@@ -452,7 +452,15 @@ test("a PostToolUse feedback-law message also reaches additionalContext", (t) =>
     payload: { tool_input: { file_path: ".env" } },
   });
   assert.equal(pre.verdict, "deny");
-  assert.equal(pre.hookSpecificOutput, undefined);
+  // A deny is a permission decision, never additionalContext.
+  assert.equal(
+    (pre.hookSpecificOutput as { permissionDecision?: string } | undefined)?.permissionDecision,
+    "deny",
+  );
+  assert.equal(
+    (pre.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext,
+    undefined,
+  );
 });
 
 test("Stop and InstructionsLoaded results never carry hookSpecificOutput, even with a reason", (t) => {
@@ -604,4 +612,90 @@ test("a manifest with an unsafe deps pattern still loads and blocks by its path 
   });
   assert.equal(r.verdict, "deny");
   assert.equal(r.diagnostic, undefined);
+});
+
+// Covers: req~bash-write-laws~1
+test("a bloqueo law denies a Bash command that writes the protected file", (t) => {
+  const root = project(t, [
+    lawOf({
+      id: "law~no-env~1",
+      scope: ["**/.env"],
+      enforcement: "bloqueo",
+      prose: "Never write .env",
+    }),
+  ]);
+  const bash = (command: string) =>
+    checkAction({
+      projectPath: root,
+      event: "PreToolUse",
+      toolName: "Bash",
+      payload: { tool_name: "Bash", tool_input: { command } },
+    });
+  for (const command of [
+    "echo SECRET=1 > .env",
+    "printf 'x' >> config/.env",
+    "cat > .env <<'EOF'\nA=1\nEOF",
+    "echo x | tee -a .env",
+    "sed -i '' 's/a/b/' .env",
+    "cp .env.example .env",
+    "mv tmp .env",
+    "rm -f .env",
+    "cd config && echo x > .env",
+    'npm test && echo done > ".env"',
+  ]) {
+    const r = bash(command);
+    assert.equal(r.verdict, "deny", command);
+    assert.match(r.reason ?? "", /law~no-env~1/, command);
+  }
+  for (const command of [
+    "cat .env",
+    "grep KEY .env",
+    "echo x > notes.txt",
+    "npm test 2>&1 | tail -5",
+    "echo x > /dev/null",
+    "cp .env .env.bak",
+  ]) {
+    assert.equal(bash(command).verdict, "allow", command);
+  }
+});
+
+// Covers: req~bash-write-laws~1
+test("a PreToolUse deny speaks Claude Code's hook schema: permissionDecision deny", (t) => {
+  const root = project(t, [
+    lawOf({
+      id: "law~no-env~1",
+      scope: ["**/.env"],
+      enforcement: "bloqueo",
+      prose: "Never write .env",
+    }),
+  ]);
+  for (const r of [
+    checkAction({
+      projectPath: root,
+      event: "PreToolUse",
+      toolName: "Write",
+      payload: { tool_input: { file_path: ".env" } },
+    }),
+    checkAction({
+      projectPath: root,
+      event: "PreToolUse",
+      toolName: "Bash",
+      payload: { tool_name: "Bash", tool_input: { command: "echo x > .env" } },
+    }),
+  ]) {
+    assert.equal(r.verdict, "deny");
+    assert.deepEqual(r.hookSpecificOutput, {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: r.reason,
+    });
+  }
+  // An allowed PreToolUse never carries a decision: the agent's own flow decides.
+  const ok = checkAction({
+    projectPath: root,
+    event: "PreToolUse",
+    toolName: "Write",
+    payload: { tool_input: { file_path: "a.txt" } },
+  });
+  assert.equal(ok.hookSpecificOutput, undefined);
 });

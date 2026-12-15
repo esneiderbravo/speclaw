@@ -60,3 +60,24 @@ WHEN the agent is about to edit an indexed file for the first time in a session 
 - Given a `bloqueo` law forbids editing `src/price.ts`
 - When the agent tries to edit it
 - Then the edit is denied and no context is added
+
+### Requirement: Blocking laws stop every write the agent attempts `req~bash-write-laws~1`
+
+Needs: impl, utest
+
+WHEN a `bloqueo` law matches a file the agent is about to write — through its edit tools or through a shell command that redirects into, copies or moves onto, edits in place, truncates or deletes that file — the system SHALL deny the call in the agent's hook schema (`permissionDecision: "deny"` with the law's citation as the reason), and SHALL NOT set any other permission decision on any call.
+
+#### Scenario: A write through the Write tool
+- Given a `bloqueo` law on `**/.env`
+- When the agent calls Write on `.env`
+- Then the hook result carries `permissionDecision: "deny"` and the file is not written
+
+#### Scenario: A write through the shell
+- Given the same law
+- When the agent runs `echo KEY=1 > .env`, `cat > .env <<EOF … EOF` or `cd config && sed -i '' 's/a/b/' .env`
+- Then the command is denied, naming the law and the file it writes
+
+#### Scenario: Reading is not writing
+- Given the same law
+- When the agent runs `cat .env`, `grep KEY .env` or `cp .env .env.bak`
+- Then nothing is denied

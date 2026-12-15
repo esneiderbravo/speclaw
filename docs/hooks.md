@@ -6,7 +6,7 @@ any one off.
 
 | Id | Event | What it does | `minimal` |
 |---|---|---|---|
-| `pre:laws` | `PreToolUse` (edits) | blocks an edit a `bloqueo` law forbids | ✓ |
+| `pre:laws` | `PreToolUse` (edits, and Bash when a `bloqueo` law exists) | blocks an edit — or a shell command that writes the file — a `bloqueo` law forbids | ✓ |
 | `pre:edit-context` | `PreToolUse` (edits) | before the first edit of a file in a session: its importers, called symbols and direct tests, from the index — never blocks | — |
 | `post:laws` | `PostToolUse` (edits) | tells the agent which `feedback` laws an edit touched | ✓ |
 | `post:compass-nudge` | `PostToolUse` (Read/Grep/Glob/Bash) | Compass-first and test-run nudges | — ¹ |
@@ -59,3 +59,17 @@ settings — so it cannot bring back a hook the file left uninstalled: change th
 
 Reading the settings adds about 0.005 ms to each `speclaw_check` call (p50 0.006 → 0.011 ms on
 `PreToolUse` with 50 laws; cached by the config file's mtime and size).
+
+## Blocking laws and the shell
+
+A `bloqueo` law is enforced on the agent's edit tools and on Bash commands that write the file:
+write redirections (a heredoc's `cat > f` included), `tee`, `sed -i` / `perl -i`, `cp` / `mv` /
+`install`, `rm`, `touch`, `truncate`, `dd of=`, `xargs <writer>` — following a `cd` earlier in the
+same command, and inside `bash -c` / `sh -c` scripts. Reading (`cat`, `grep`) and copying the file
+elsewhere are not blocked. Not seen: writes from inside an interpreter (`python -c`, `node -e`),
+`eval`, process substitution, paths held in variables, `~` or globs, and less common writers
+(`ln`, `curl -o`, `git checkout -- <file>`).
+
+The deny reaches Claude Code as `permissionDecision: "deny"` with the law's citation. speclaw never
+returns `allow` or `ask`: an allowed call stays under the agent's own permission flow.
+
