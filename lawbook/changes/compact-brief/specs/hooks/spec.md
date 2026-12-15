@@ -84,7 +84,7 @@ WHEN a `bloqueo` law matches a file the agent is about to write — through its 
 
 ### Requirement: Where the work stands, after a compaction or a resume `req~resume-brief~1`
 
-Needs: impl, itest
+Needs: impl, utest
 
 WHEN an agent session starts again after a context compaction or a resume and a change is active, the system SHALL add to the agent's context the active change, its Cortex stage, role, task count, rework count and pending verdicts when it has a harness, the human's open questions, and the artifacts its level still owes — read from `lawbook/`, without saving anything before the compaction; it SHALL add nothing with no active change or when `session:resume-brief` is off.
 
