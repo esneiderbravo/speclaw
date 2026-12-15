@@ -300,9 +300,17 @@ test("installHooks with zero laws installs the nudge, keeps foreign entries, and
 // Covers: req~session-start-hook~1
 test("compileHooks always emits the SessionStart index-refresh command, even with zero laws", () => {
   const { byEvent } = compileHooks(manifest([]));
+  // The silent index refresh, then the resume brief (its own group: it speaks).
   const groups = byEvent.SessionStart!;
-  assert.equal(groups.length, 1);
+  assert.equal(groups.length, 2);
   assert.equal(groups[0]!.matcher, "startup|resume|clear|compact");
+  assert.equal(groups[1]!.matcher, "compact|resume");
+  assert.match(groups[1]!.hooks[0]!.command, /speclaw session-resume/);
+  assert.ok(
+    !groups[1]!.hooks[0]!.command.endsWith("} >/dev/null 2>&1 || true"),
+    "its stdout reaches the agent",
+  );
+  assert.ok(groups[1]!.hooks[0]!.command.includes("[ -d lawbook ]"));
   assert.equal(groups[0]!.hooks.length, 1);
   const hook = groups[0]!.hooks[0]!;
   // only the three keys Claude Code's command hook schema defines
@@ -352,7 +360,8 @@ test("mergeHooks keeps exactly one speclaw SessionStart entry and preserves a us
   assert.deepEqual(twice, once);
   const groups = twice.SessionStart! as HookGroup[];
   const mine = groups.filter((g) => g.hooks.some((h) => isSpeclawHook(h)));
-  assert.equal(mine.length, 1);
+  // The index refresh and the resume brief, each once.
+  assert.equal(mine.length, 2);
   assert.equal(mine[0]!.hooks.length, 1);
   assert.deepEqual(mine[0]!.hooks[0], {
     type: "command",
@@ -377,7 +386,7 @@ test("installHooks writes the SessionStart entry for Claude only and reruns with
   assert.deepEqual(res.hooked, ["claude"]);
   const first = read(root, ".claude/settings.json");
   const settings = JSON.parse(first) as { hooks: Record<string, HookGroup[]> };
-  assert.equal(settings.hooks.SessionStart!.length, 1);
+  assert.equal(settings.hooks.SessionStart!.length, 2);
   assert.ok(!has(root, ".cursor/settings.json"));
   assert.ok(!has(root, ".codex/settings.json"));
 

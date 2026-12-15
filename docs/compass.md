@@ -76,9 +76,9 @@ to Grep/Read: a Compass call returned nothing useful for your query, or the
 target isn't indexed code (stylesheets, JSON/config, markdown, logs).
 
 <!-- speclaw:map:start -->
-speclaw · 299 files · 1464 nodes
-src/ (145)  test/ (139)  scripts/ (14)  eslint.config.js/ (1)
-hubs: write 648 · tmpRepo 593 · buildIndex 168 · read 151 · openDb 124 · runCli 99 · has 81 · specInit 76 · git 73 · commit 58 · emptyReport 51 · explore 45
+speclaw · 302 files · 1467 nodes
+src/ (147)  test/ (140)  scripts/ (14)  eslint.config.js/ (1)
+hubs: write 650 · tmpRepo 594 · buildIndex 168 · read 151 · openDb 124 · runCli 111 · has 81 · specInit 77 · git 73 · commit 58 · emptyReport 51 · explore 45
 entry: src/server.ts (main) · src/cli/index.ts (bin)
 <!-- speclaw:map:end -->
 

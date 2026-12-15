@@ -23,6 +23,7 @@ export const HOOK_IDS = [
   "stop:ship",
   "instructions:coverage",
   "session:reindex",
+  "session:resume-brief",
 ] as const;
 
 export type HookId = (typeof HOOK_IDS)[number];
@@ -40,6 +41,7 @@ export const HOOK_PURPOSE: Record<HookId, string> = {
   "stop:ship": "sizes the change, runs the gates, writes the report at the stop",
   "instructions:coverage": "logs which laws reached the agent's context",
   "session:reindex": "refreshes the index when a session starts",
+  "session:resume-brief": "after a compaction or resume: where the active change stands",
 };
 
 /** Named hook sets. `standard` is everything; `minimal` keeps enforcement and evidence, drops advice. */
