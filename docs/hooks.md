@@ -17,6 +17,7 @@ any one off.
 | `stop:ship` | `Stop` | sizes the change, runs the gates, writes the report | ✓ |
 | `instructions:coverage` | `InstructionsLoaded` | logs which laws reached the agent's context | — |
 | `session:reindex` | `SessionStart` | refreshes the index when a session starts | ✓ |
+| `session:resume-brief` | `SessionStart` (`compact`, `resume`) | where the active change stands: Cortex stage, open questions, what its level still owes | — |
 
 ¹ Off in `minimal`, its hook group stays installed but silent while `stop:ship` is on: it records
 the agent's green test runs, which the stop reuses instead of running the tests again.
