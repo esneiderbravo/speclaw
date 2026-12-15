@@ -37,7 +37,7 @@ export function resumeBrief(projectPath: string): string | null {
     lines.push("- level: not measured yet (the Stop hook measures it from the diff)");
     return lines.join("\n");
   }
-  let level = 0;
+  let level: number;
   try {
     level = confirmedLevel(projectPath, change);
   } catch {
