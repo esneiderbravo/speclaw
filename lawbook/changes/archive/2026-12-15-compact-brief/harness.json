@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "compact-brief",
-  "stage": "reviewing",
+  "stage": "done",
   "level": 3,
   "iteration": 1,
   "maxRework": 3,
   "verdicts": {
-    "review": "FAIL",
-    "test": null
+    "review": "PASS",
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -52,6 +52,27 @@
       "to": "reviewing",
       "op": "advance",
       "note": "rework 1: api.md, unmeasured level, open questions + broken harness tests"
+    },
+    {
+      "at": "2026-12-15T14:43:40.660Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS; non-blocking notes folded in"
+    },
+    {
+      "at": "2026-12-15T14:43:40.978Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-15: check/build exit 0, 397/397 affected, e2e 3/3; live --resume and /compact"
+    },
+    {
+      "at": "2026-12-15T14:43:51.782Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }

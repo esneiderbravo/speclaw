@@ -81,3 +81,19 @@ WHEN a `bloqueo` law matches a file the agent is about to write — through its 
 - Given the same law
 - When the agent runs `cat .env`, `grep KEY .env` or `cp .env .env.bak`
 - Then nothing is denied
+
+### Requirement: Where the work stands, after a compaction or a resume `req~resume-brief~1`
+
+Needs: impl, utest
+
+WHEN an agent session starts again after a context compaction or a resume and a change is active, the system SHALL add to the agent's context the active change, its Cortex stage, role, task count, rework count and pending verdicts when it has a harness, the human's open questions, and the artifacts its level still owes — read from `lawbook/`, without saving anything before the compaction; it SHALL add nothing with no active change or when `session:resume-brief` is off.
+
+#### Scenario: A compacted session mid-change
+- Given the branch's change `coupons` is at level 2 with a Cortex harness in `exploring`
+- When the agent's context is compacted
+- Then the agent's next context names `coupons`, `exploring (explorer)`, its tasks and pending verdicts, the next `cortex` `brief` call, and the level-2 artifacts still owed
+
+#### Scenario: Nothing in flight
+- Given no active change
+- When a session resumes
+- Then nothing is added
