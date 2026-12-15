@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { tmpRepo, write } from "../helpers/env.js";
 import { runCli, cliBuilt } from "../helpers/cli.js";
 import { specInit } from "../../src/modules/lawbook/engine.js";
@@ -47,3 +49,27 @@ test("session-resume is silent when its hook is off", { skip }, (t) => {
     "",
   );
 });
+
+// Covers: req~resume-brief~1
+test(
+  "session-resume names the human's open questions, and stays silent on a broken harness",
+  { skip },
+  (t) => {
+    const root = repo(t);
+    runCli(["lawbook", "draft", "coupons", "--level", "2"], { cwd: root });
+    runCli(["cortex", "start", "coupons"], { cwd: root });
+    const harness = path.join(root, "lawbook", "changes", "coupons", "harness.json");
+    const h = JSON.parse(fs.readFileSync(harness, "utf8")) as { openQuestions: string[] };
+    h.openQuestions = ["Which currency?", "Stack with other coupons?"];
+    fs.writeFileSync(harness, JSON.stringify(h));
+    assert.match(
+      runCli(["session-resume"], { cwd: root }).stdout,
+      /- waiting on the human: Which currency\? · Stack with other coupons\?/,
+    );
+
+    fs.writeFileSync(harness, "{ not json");
+    const broken = runCli(["session-resume"], { cwd: root });
+    assert.equal(broken.code, 0);
+    assert.doesNotMatch(broken.stdout, /Cortex:/);
+  },
+);

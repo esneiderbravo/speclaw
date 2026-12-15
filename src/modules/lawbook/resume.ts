@@ -31,11 +31,19 @@ export function resumeBrief(projectPath: string): string | null {
       `- next: \`cortex\` action \`brief\` (change \`${change}\`) for the ${s.role ?? harness.stage} instructions`,
     );
   }
+  // `confirmedLevel` defaults an unmeasured change to the highest level: say
+  // so plainly instead of listing every artifact as owed.
+  if (!fs.existsSync(path.join(projectPath, "lawbook", "changes", change, "change.json"))) {
+    lines.push("- level: not measured yet (the Stop hook measures it from the diff)");
+    return lines.join("\n");
+  }
   let level = 0;
   try {
     level = confirmedLevel(projectPath, change);
   } catch {
-    // an unmeasured change: level 0
+    // a malformed change.json: report no level rather than fail the session
+    lines.push("- level: unreadable change.json");
+    return lines.join("\n");
   }
   const owed =
     level > 0

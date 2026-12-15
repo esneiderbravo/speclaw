@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) |
 | Build | `npm run build` | pass (exit 0) |
-| Affected tests | `speclaw affected-tests --file src/modules/foundation/hooks.ts` (+ `session-resume`, `hook-profile`) | pass — 396/396, 0 failed |
+| Affected tests | `speclaw affected-tests --file src/modules/foundation/hooks.ts` (+ `session-resume`, `hook-profile`) | pass — 397/397, 0 failed (after rework) |
 
 The full suite runs at the stop and in CI.
 
@@ -22,6 +22,13 @@ The full suite runs at the stop and in CI.
   (index refresh `startup|resume|clear|compact`, resume brief `compact|resume` keeping stdout,
   guarded on `lawbook/`); merges stay idempotent.
 - `test/integration/doctor.test.ts`: `12/12 hooks enabled`.
+
+## Rework 1 (review FAIL)
+
+`api.md` was written in parallel with the review and is committed. Also: an unmeasured change (no
+`change.json`) is reported as "level: not measured yet" instead of `confirmedLevel`'s default of
+3; a malformed `change.json` says so; new e2e test for the open-questions line and for a broken
+`harness.json` (exit 0, no Cortex line); `performance.md` states the large-repo bound.
 
 ## Manual verification
 

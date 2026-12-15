@@ -9,4 +9,9 @@ It runs only on `SessionStart` with source `compact` or `resume` — once per co
 never per tool call — and adds four lines (~120 tokens) to the context. No other hook changes;
 a `startup` or `clear` session pays nothing new.
 
+On a large repository the cost is bounded by the code path, not the fixture: one read of
+`lawbook/changes/`, one record read per active change, at most two `git` spawns (the branch, when
+several changes are active), and no diff measurement — `pendingArtifacts` without a file list reads
+the change's cached signals.
+
 Verdict: PASS — no per-turn cost.
