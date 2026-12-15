@@ -1,0 +1,10 @@
+- [x] Step 0: branch `fix/bash-write-laws` from `main`
+- [x] Reproduce and confirm root cause (Claude Code wrote `.env` via Bash and via Write under a `bloqueo` law)
+- [x] Implement fix: `permissionDecision: "deny"` on a `PreToolUse` deny; `bashWriteTargets`; `PreToolUse` `Bash` group
+- [x] Add regression tests (red before, green after); update the two tests that enshrined the old deny shape
+- [x] Manual verification: real Claude Code, `bypassPermissions`, Write / `echo >` / heredoc — all blocked
+- [x] Performance: MCP round trip for a `PreToolUse` Bash check
+- [x] Docs: `docs/hooks.md`, CHANGELOG
+- [x] Complete prevention §7
+- [x] Write discipline reports under reports/
+- [ ] Archive the change within the same PR
