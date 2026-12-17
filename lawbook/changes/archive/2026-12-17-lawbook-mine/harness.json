@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "change": "lawbook-mine",
+  "stage": "done",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T17:45:50.043Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start"
+    },
+    {
+      "at": "2026-12-17T17:45:53.088Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T17:45:53.130Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T17:45:53.173Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T17:47:52.251Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "review PASS; non-blocking LIKE/root/capability findings fixed"
+    },
+    {
+      "at": "2026-12-17T17:47:52.297Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "116/116 affected+new tests, check clean"
+    },
+    {
+      "at": "2026-12-17T17:47:52.823Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}
