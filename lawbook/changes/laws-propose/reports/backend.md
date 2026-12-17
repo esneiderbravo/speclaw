@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) — it first caught `\Z` in two lookaheads (a literal "Z" in JS, which cut a section at the first capital Z); fixed and pinned by a test finding that starts with "Zod" |
 | Build | `npm run build` | pass (exit 0) |
-| Affected tests | `speclaw affected-tests --file src/cli/commands/laws.ts` (+ propose-laws, e2e) | pass — 45/45, 0 failed |
+| Affected tests | `speclaw affected-tests --file src/cli/commands/laws.ts` (+ propose-laws, e2e) | pass — 47/47, 0 failed (after review) |
 
 The full suite runs at the stop and in CI.
 
@@ -36,6 +36,23 @@ A first cut also counted re-review lines ("- none. The blocker from review 1 is 
 proposed a red-first law for two changes that never lacked red-first evidence; fixed by ignoring
 findings that start with "none". `--write` in a temp copy of `lawbook/` parsed back as 3 draft
 laws with clean prose.
+
+## After review (folded in)
+
+- Patterns narrowed: user-data-loss needs the loss verb within 40 characters of a user object
+  (`dropped the null check; see line 14`, `dropdown … user-facing` no longer match);
+  real-data-tests needs a test word; stub needs an artifact noun. A finding counts for one class
+  (first in order), so "the spec requires api.md" is an api-report only. New test: ordinary review
+  language proposes nothing.
+- `--write` refuses an existing same-day file without `--force` (the drafts may hold edits).
+- A law id already in `docs/standards` is not proposed again (`laws.ts` passes the known ids;
+  the lawbook module does not import foundation).
+- `propose` is listed in the unknown-subcommand hint and the help.
+
+On this repository it now proposes two: `law~api-report~1` (5 changes) and `law~spec-drift~1`
+(bench-harness, hook-profiles). `law~user-data-loss~1` dropped to one change (codex-mcp-toml):
+hook-profiles' note ("…could drop all laws; spec said reject manifest") now counts as spec drift
+only.
 
 ## Spec-scenario coverage
 

@@ -90,3 +90,35 @@ test("the proposals file holds draft laws whose prose stops before the evidence"
 test("no archive, no proposals", (t) => {
   assert.deepEqual(proposeLaws(tmpRepo(t)), []);
 });
+
+// Covers: req~laws-propose~1
+test("ordinary review language does not make a law", (t) => {
+  const root = tmpRepo(t);
+  for (const n of ["a", "b"])
+    archived(root, n, {
+      blocking: [
+        "- x.ts:12 — dropped the null check; see line 14",
+        "- the dropdown loses focus on the user-facing page",
+        "- doctor.ts:40 uses process.cwd() instead of projectPath",
+        "- a stub of the HTTP client hides the timeout",
+      ],
+      files: ["src/a/x.ts"],
+    });
+  assert.deepEqual(proposeLaws(root), []);
+});
+
+// Covers: req~laws-propose~1
+test("one finding counts for one class, and an adopted law is not proposed again", (t) => {
+  const root = tmpRepo(t);
+  for (const n of ["a", "b"])
+    archived(root, n, {
+      rework: "Review FAIL: the spec requires api.md for this contract",
+      files: ["src/a/x.ts"],
+    });
+  assert.deepEqual(
+    proposeLaws(root).map((p) => p.id),
+    ["law~api-report~1"],
+    "not also spec drift",
+  );
+  assert.deepEqual(proposeLaws(root, 2, new Set(["law~api-report~1"])), []);
+});

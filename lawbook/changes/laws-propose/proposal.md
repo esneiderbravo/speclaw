@@ -21,8 +21,7 @@ back for a missing `reports/api.md` in two weeks.
 - `--write` drafts `lawbook/proposals/laws-<date>.md` with `status: draft` blocks. It never edits
   `docs/standards/` and never activates a law; a person moves a block into a standard.
 
-On this repository it proposes three: `law~api-report~1` (5 changes), `law~spec-drift~1` (2),
-`law~user-data-loss~1` (2).
+On this repository it proposes two: `law~api-report~1` (5 changes) and `law~spec-drift~1` (2).
 
 ## Impact
 

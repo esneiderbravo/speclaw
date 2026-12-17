@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "change": "laws-propose",
+  "stage": "testing",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": null
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T17:22:45.888Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: archive signals (10 reworks), law block format, draft status"
+    },
+    {
+      "at": "2026-12-17T17:22:45.927Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; propose-laws + CLI; 3 real proposals"
+    },
+    {
+      "at": "2026-12-17T17:22:45.965Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; propose-laws + CLI; 3 real proposals"
+    },
+    {
+      "at": "2026-12-17T17:22:46.005Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; propose-laws + CLI; 3 real proposals"
+    },
+    {
+      "at": "2026-12-17T17:24:10.402Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Review PASS; precision items folded in"
+    }
+  ]
+}

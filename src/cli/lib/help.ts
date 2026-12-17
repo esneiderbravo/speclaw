@@ -539,7 +539,8 @@ Options
   scan                   Scan rule/skill files for prompt-injection patterns
   propose                Draft laws from what sent archived changes back (reworks,
                          blocking review findings); --min-changes N (2), --json,
-                         --write → lawbook/proposals/laws-<date>.md (drafts only)
+                         --write → lawbook/proposals/laws-<date>.md (drafts only;
+                         an existing file needs --force)
 `,
   },
   {

@@ -52,7 +52,7 @@ const CLASSES: DefectClass[] = [
     id: "real-data-tests",
     title: "Tests never touch the real checkout or data",
     pattern:
-      /\breal (checkout|data|ledger|home|config)\b|process\.cwd\(\)|touch(es|ed)? the (real|user)/i,
+      /(\btests?\b|fixture|\.test\.|spec\.ts).{0,80}(\breal (checkout|data|ledger|home|config)\b|process\.cwd\(\)|touch(es|ed)? the (real|user))|(\breal (checkout|data|ledger|home|config)\b|process\.cwd\(\)).{0,80}\btests?\b/i,
     prose:
       "Tests build their world in a temp directory and never read or write the repository, the user's home or real data.",
   },
@@ -60,14 +60,15 @@ const CLASSES: DefectClass[] = [
     id: "user-data-loss",
     title: "Never lose what the user wrote",
     pattern:
-      /\b(delet|drop|lost|clobber|overwrit)\w*\b.*\b(user|comment|line|laws|manifest)|\b(user|comment)\w*\b.*\b(delet|lost|dropped)\w*/i,
+      /\b(delet(e|es|ed|ing)|dropp?(s|ed|ing)?|lost|clobber\w*|overwr\w*)\b.{0,40}\b(user'?s?|comments?|every (law|hook|line)|all laws|their)\b|\buser'?s? (lines?|comments?|edits?|hooks?|settings?|data)\b.{0,40}\b(delet|lost|dropp)\w*/i,
     prose:
       "Code that rewrites or removes a file the user also edits (configs, ignore files, settings) keeps every line it did not write.",
   },
   {
     id: "stub-artifact",
     title: "No placeholder passes as written",
-    pattern: /\bstub\b|\bplaceholder\b|scaffold (text|placeholder)|counted as written/i,
+    pattern:
+      /\b(stub|placeholder)\w*\b.{0,40}\b(proposal|design|tasks?|spec|report|record|artifact)s?\b|\b(proposal|design|tasks?|spec|report|record|artifact)s?(\.md)?\b.{0,40}\b(stub|placeholder)|counted as written|scaffold (text|placeholder)/i,
     prose: "A scaffolded artifact counts as written only once its placeholder text is gone.",
   },
 ];
@@ -154,7 +155,12 @@ function sharedScope(fileSets: string[][]): string[] {
  * @param projectPath - Project root.
  * @param minChanges - Distinct changes a class must recur in (default 2).
  */
-export function proposeLaws(projectPath: string, minChanges = 2): LawProposal[] {
+export function proposeLaws(
+  projectPath: string,
+  minChanges = 2,
+  /** Law ids the project already has (adopted proposals are not proposed again). */
+  existing: ReadonlySet<string> = new Set(),
+): LawProposal[] {
   // Covers: req~laws-propose~1
   const archive = path.join(projectPath, "lawbook", "changes", "archive");
   let dirs: string[];
@@ -182,8 +188,9 @@ export function proposeLaws(projectPath: string, minChanges = 2): LawProposal[] 
       // no review for this change
     }
     for (const s of signals) {
-      for (const c of CLASSES) {
-        if (!c.pattern.test(s.text)) continue;
+      // One class per finding — the first that matches, in CLASSES order — so
+      // "the spec requires api.md" is an api-report, not also spec drift.
+      for (const c of CLASSES.filter((k) => k.pattern.test(s.text)).slice(0, 1)) {
         const h = hits.get(c.id) ?? {
           evidence: [] as Evidence[],
           files: new Map<string, string[]>(),
@@ -197,7 +204,7 @@ export function proposeLaws(projectPath: string, minChanges = 2): LawProposal[] 
   const out: LawProposal[] = [];
   for (const c of CLASSES) {
     const h = hits.get(c.id);
-    if (!h || h.files.size < minChanges) continue;
+    if (!h || h.files.size < minChanges || existing.has(`law~${c.id}~1`)) continue;
     out.push({
       id: `law~${c.id}~1`,
       title: c.title,

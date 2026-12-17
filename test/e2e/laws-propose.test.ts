@@ -43,5 +43,10 @@ test(
       "the standards are never edited",
     );
     assert.equal(runCli(["laws", "propose", "--min-changes", "0"], { cwd: root }).code, 1);
+    // The drafts may hold edits: a second --write refuses without --force.
+    fs.appendFileSync(path.join(dir, file!), "\nmy note\n");
+    assert.equal(runCli(["laws", "propose", "--write"], { cwd: root }).code, 1);
+    assert.match(fs.readFileSync(path.join(dir, file!), "utf8"), /my note/);
+    assert.equal(runCli(["laws", "propose", "--write", "--force"], { cwd: root }).code, 0);
   },
 );

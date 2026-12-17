@@ -17,4 +17,4 @@
 - [x] 2.3 Manual: run on this repo's archive (3 proposals); `--write` in a temp copy parses as 3 draft laws with clean prose
 - [x] 2.4 Docs: CHANGELOG, help
 - [x] 2.5 Write the discipline reports under reports/
-- [ ] 2.6 Archive the change within the same PR
+- [x] 2.6 Archive the change within the same PR

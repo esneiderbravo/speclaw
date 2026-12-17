@@ -26,7 +26,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
-const LAWS_SUBS = "verify|compile|import|lock|accept|scan";
+const LAWS_SUBS = "verify|compile|import|lock|accept|scan|propose";
 
 /**
  * `speclaw laws <subcommand>` — verify (batch), compile (dialects), import (draft),
@@ -45,7 +45,15 @@ export async function runLaws(flags: Flags): Promise<void> {
       ui.err("--min-changes takes a whole number of at least 1");
       process.exit(1);
     }
-    const proposals = proposeLaws(process.cwd(), min);
+    // Laws already in the standards (an adopted proposal) are not proposed again.
+    const { parseLawsFromStandards } = await import("../../modules/foundation/laws-parse.js");
+    const known = new Set<string>();
+    try {
+      for (const l of parseLawsFromStandards(process.cwd()).laws) known.add(l.id);
+    } catch {
+      // no standards yet
+    }
+    const proposals = proposeLaws(process.cwd(), min, known);
     if (flags.json) {
       console.log(JSON.stringify(proposals, null, 2));
       return;
@@ -53,6 +61,11 @@ export async function runLaws(flags: Flags): Promise<void> {
     const date = new Date().toISOString().slice(0, 10);
     if (flags.write) {
       const rel = path.join("lawbook", "proposals", `laws-${date}.md`);
+      // The drafts may already hold the person's edits: never overwrite them silently.
+      if (fs.existsSync(rel) && !flags.force) {
+        ui.err(`${rel} exists — edit it, delete it, or pass --force to rewrite it`);
+        process.exit(1);
+      }
       fs.mkdirSync(path.dirname(rel), { recursive: true });
       fs.writeFileSync(rel, renderProposals(proposals, date));
       ui.ok(`${proposals.length} draft law(s) → ${rel} (review them; nothing is active)`);
