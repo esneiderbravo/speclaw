@@ -1,13 +1,13 @@
 {
   "version": 1,
   "change": "laws-propose",
-  "stage": "testing",
+  "stage": "done",
   "level": 2,
   "iteration": 0,
   "maxRework": 3,
   "verdicts": {
     "review": "PASS",
-    "test": null
+    "test": "PASS"
   },
   "openQuestions": [],
   "history": [
@@ -45,6 +45,20 @@
       "to": "testing",
       "op": "advance",
       "note": "Review PASS; precision items folded in"
+    },
+    {
+      "at": "2026-12-17T17:25:36.923Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-17: check/build exit 0, 47/47 affected; 2 real proposals"
+    },
+    {
+      "at": "2026-12-17T17:25:37.452Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
     }
   ]
 }
