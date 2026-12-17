@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.13] — 2026-12-17
+
+### Added
+
+- `speclaw laws propose [--min-changes N] [--json] [--write]`: drafts the laws
+  a project has not written down yet, from what kept sending its changes back —
+  the rework notes of archived Cortex harnesses and the blocking findings of
+  archived reviews, sorted into fixed defect classes (no model). A class found
+  in N or more changes (default 2) becomes a proposal with its prose, a scope
+  from the source those changes touched, and the evidence. `--write` drafts
+  `lawbook/proposals/laws-<date>.md` with `status: draft` laws only; nothing
+  is activated and no standard is edited.
+
 ## [2.1.12] — 2026-12-17
 
 ### Added
