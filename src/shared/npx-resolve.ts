@@ -13,7 +13,7 @@ import { pkgName } from "./version.js";
 export function pinnedVersion(args: readonly string[] | undefined): string | null {
   const spec = args?.find((a) => a.startsWith(`${pkgName()}@`));
   const v = spec?.slice(pkgName().length + 1);
-  return v && /^\d+\.\d+\.\d+/.test(v) ? v : null;
+  return v && /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(v) ? v : null;
 }
 
 /**
@@ -33,11 +33,11 @@ export function shadowingInstall(
   for (;;) {
     const manifest = path.join(dir, "node_modules", ...pkgName().split("/"), "package.json");
     try {
-      const version = String(
-        (JSON.parse(fs.readFileSync(manifest, "utf8")) as { version?: unknown }).version,
-      );
-      if (version !== pin) return { dir, version };
-      return null; // the pinned version is installed: npx runs it
+      const { version } = JSON.parse(fs.readFileSync(manifest, "utf8")) as { version?: unknown };
+      if (typeof version === "string") {
+        if (version !== pin) return { dir, version };
+        return null; // the pinned version is installed: npx runs it
+      }
     } catch {
       // nothing installed here
     }
@@ -63,7 +63,9 @@ export function npxVersion(cwd: string, spec: string, offline: boolean): Promise
     let out = "";
     let child;
     try {
-      child = spawn("npx", ["-y", spec, "--version"], {
+      // Windows ships npx as a .cmd shim; no shell either way.
+      const bin = process.platform === "win32" ? "npx.cmd" : "npx";
+      child = spawn(bin, ["-y", spec, "--version"], {
         cwd,
         env,
         stdio: ["ignore", "pipe", "ignore"],
@@ -78,8 +80,10 @@ export function npxVersion(cwd: string, spec: string, offline: boolean): Promise
       clearTimeout(timer);
       resolve(null);
     });
-    child.on("close", () => {
+    child.on("close", (code) => {
       clearTimeout(timer);
+      // A failed run proves nothing about what the agent starts.
+      if (code !== 0) return resolve(null);
       const m = out.match(/\d+\.\d+\.\d+(?:-[\w.]+)?/g);
       resolve(m ? m[m.length - 1]! : null);
     });

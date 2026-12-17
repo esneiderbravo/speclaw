@@ -25,6 +25,13 @@ Other doctor tests now spawn the real `npx` (no seam passed): `doctor.test.ts` +
 `doctor-report.test.ts` went from 0.6 s to 2.4 s. In CI the pinned version is the unpublished
 build version, so offline npx prints nothing and the check is `skip` — never a failure.
 
+## Rework 1 (review FAIL)
+
+`api.md` was written in parallel with the review and is committed. Hardening folded in: the pin
+must be a whole semver (`2.1.11garbage` rejected, `-rc` kept); a non-zero npx exit yields "could
+not run" instead of a version; an install with no `version` is not a candidate; Windows spawns
+`npx.cmd` (no shell). Tests added in `npx-resolve.test.ts`.
+
 ## Manual verification
 
 - Before (observed 2026-12-17, maintainer's machine): with `~/node_modules/@esneiderbravo/speclaw`
