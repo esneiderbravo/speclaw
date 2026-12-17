@@ -83,6 +83,10 @@ The `speclaw` command is then available everywhere — run `speclaw index`,
 5. Print a prompt to paste into your agent so it fills the constitution with your
    project's real architecture and conventions.
 
+To take speclaw back out, `speclaw uninstall --dry-run` shows what goes (its hooks, MCP
+entries, agent links, `ai-specs/`, `.speclaw/`) and what stays (`LAWS.md`, `docs/standards/`,
+`lawbook/`); `speclaw uninstall` asks, then removes it.
+
 When something breaks, run `speclaw doctor --json` and paste it into an issue
 (required on bug reports). Output is redacted by default.
 
