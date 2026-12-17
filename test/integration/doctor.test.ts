@@ -14,6 +14,7 @@ delete process.env.SPECLAW_HOOK_PROFILE;
 delete process.env.SPECLAW_DISABLED_HOOKS;
 // The developer's own ~/.claude.json (a user-scope speclaw, say) must not change what doctor reports here.
 process.env.HOME = fs.mkdtempSync(path.join(os.tmpdir(), "speclaw-home-"));
+process.on("exit", () => fs.rmSync(process.env.HOME!, { recursive: true, force: true }));
 
 test("doctor reports an empty project with skip configuration and remediation", async (t) => {
   const root = tmpRepo(t);

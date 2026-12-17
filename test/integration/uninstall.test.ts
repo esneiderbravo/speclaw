@@ -70,3 +70,29 @@ test("uninstall leaves a custom speclaw entry alone and removes empty agent fold
   assert.deepEqual(JSON.parse(read(root, ".mcp.json")), custom);
   assert.equal(has(root, ".claude"), false, "an agent folder speclaw emptied is removed");
 });
+
+// Covers: req~uninstall~1
+test("a line the user added inside a speclaw .gitignore block stays", (t) => {
+  const root = tmpRepo(t);
+  write(root, ".gitignore", "node_modules/\n");
+  scaffold(root, sampleProfile(), [], ["claude"]);
+  // The user appends their own entry right under speclaw's last block.
+  fs.appendFileSync(path.join(root, ".gitignore"), "secrets.local\n");
+  applyUninstall(root, planUninstall(root));
+  const gi = read(root, ".gitignore");
+  assert.match(gi, /^secrets\.local$/m);
+  assert.doesNotMatch(gi, /speclaw|ai-specs|\.mcp\.json/);
+});
+
+// Covers: req~uninstall~1
+test("the plan names ai-specs files edited by hand before removing them", (t) => {
+  const root = tmpRepo(t);
+  scaffold(root, sampleProfile(), [], ["claude"]);
+  const skill = fs
+    .readdirSync(path.join(root, "ai-specs", "skills"), { recursive: true })
+    .map(String)
+    .find((f) => f.endsWith(".md"))!;
+  const rel = `ai-specs/skills/${skill}`;
+  fs.appendFileSync(path.join(root, rel), "\nmy local note\n");
+  assert.deepEqual(planUninstall(root).edited, [rel]);
+});

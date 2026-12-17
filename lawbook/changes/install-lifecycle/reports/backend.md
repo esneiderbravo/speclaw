@@ -8,7 +8,7 @@
 |-------|---------|--------|
 | Lint / format | `npm run check` | pass (exit 0) |
 | Build | `npm run build` | pass (exit 0) |
-| Affected tests | `speclaw affected-tests --file src/shared/agents.ts` (+ uninstall, claude-scope, e2e uninstall, doctor) | pass — 477/477, 0 failed, 0 skipped |
+| Affected tests | `speclaw affected-tests --file src/shared/agents.ts` (+ uninstall, claude-scope, e2e uninstall, doctor) | pass — 479/479, 0 failed, 0 skipped (after review fixes) |
 
 The full suite runs at the stop and in CI.
 
@@ -26,6 +26,16 @@ The full suite runs at the stop and in CI.
 - `test/integration/doctor.test.ts`: a user-scope `speclaw` makes `mcp · claude` warn with the
   `claude mcp remove speclaw -s user` remedy. The file now runs with a temp `HOME`, so a
   developer's own `~/.claude.json` cannot change what doctor reports in tests.
+
+## After review (folded in)
+
+- `.gitignore`: inside a `# speclaw` block only entries speclaw writes are removed; a user line
+  appended there stays (`uninstall.test.ts` "a line the user added inside a speclaw .gitignore
+  block stays").
+- The plan names `ai-specs/` files edited by hand (manifest baseline ≠ current hash) before they
+  are removed with `ai-specs/` (test "the plan names ai-specs files edited by hand…").
+- `doctor`'s `trustGap` returns `{ detail, remedy }`; the doctor test's temp `HOME` is removed on
+  exit; the spec says JSON files keep values (may be re-formatted), not bytes.
 
 ## Manual verification
 

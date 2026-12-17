@@ -1,0 +1,14 @@
+# Review: install-lifecycle
+Verdict: PASS
+## Blocking
+- none
+## Non-blocking
+- Scope: the exported `.speclaw/review/install-lifecycle.diff` is older than the working tree. `src/modules/foundation/uninstall.ts:66-108` (`speclawIgnoreEntries`, the block-aware `gitignoreWithoutSpeclaw`) and `test/integration/uninstall.test.ts:75-85` are not in it. This review covers the working tree. Commit those hunks and add the new test to `reports/backend.md` (Tests added).
+- src/modules/foundation/uninstall.ts:202-208: `ai-specs/` is removed recursively. It is gitignored and regenerated (`scaffold.ts:213-221`), and the plan names it, so this is acceptable. A local edit to a managed file (the kind `update` keeps as `*.bak`) is lost without a warning, though. Consider listing modified managed files in the plan.
+- src/modules/foundation/uninstall.ts:144,183: the settings and MCP JSON files are written back with `JSON.stringify(…, 2)`. User keys and values are kept, but their formatting is not. The spec says "byte-for-byte" (`specs/install/spec.md` scenario 1), while the test checks with `deepEqual`. Change the spec wording to "every user setting kept", or keep the original formatting.
+- src/modules/foundation/uninstall.ts:90-103: when a block's lines are all speclaw's, the `# speclaw …` comment and those lines go. This is intended. A user's own copy of a speclaw entry (for example `.cursor/`) inside a speclaw block also goes. That is a narrow case and the line came back from git, so it is not blocking.
+- src/modules/foundation/doctor.ts:390: the detail text is picked with `gap.startsWith("Claude Code also has")`, which ties it to the wording of the remedy string. Return a typed `{kind, remedy}` from `trustGap` instead.
+- src/modules/foundation/doctor.ts:504-508: the user-scope shadow warning also fires when the user-scope server is the same pinned version. The warning says "may", so this is an acceptable false positive.
+- test/integration/doctor.test.ts:16: the temp `HOME` from `mkdtempSync` is never removed, so each run leaves a directory behind. It does not leak into other test files, because `node --test` runs each file in its own process (`package.json:46`, default isolation).
+- Data-loss checks passed: plan paths are fixed `AGENTS` constants that `rel` normalizes (no way out of the root). Links are removed only when they point into `ai-specs/` (`uninstall.ts:58-64`). `.claude/rules/speclaw` is speclaw's. `rules/` and agent folders are removed only when empty. A settings file that fails to parse is skipped. The TOML table is removed only for the stock `table` state, and CRLF is kept (`mcp-toml.ts:855-864`). A custom `speclaw` entry is kept (tested). On consent: `--dry-run` returns before applying, no TTY without `--yes` exits 1, and the prompt defaults to No (`cli/commands/uninstall.ts:399,426-437`).
+- Layering checks passed: `src/shared/claude-scope.ts` imports only `node:*`, and foundation imports only from shared.

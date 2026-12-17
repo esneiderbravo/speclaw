@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "change": "install-lifecycle",
+  "stage": "reviewing",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": null,
+    "test": null
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T14:12:57.785Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: scaffold writes, manifest baselines, ensureGitignore, Claude MCP scopes"
+    },
+    {
+      "at": "2026-12-17T14:12:57.825Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    },
+    {
+      "at": "2026-12-17T14:12:57.864Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    },
+    {
+      "at": "2026-12-17T14:12:57.905Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    }
+  ]
+}

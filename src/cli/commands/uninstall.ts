@@ -37,6 +37,10 @@ export async function runUninstall(flags: Flags, cwd: string = process.cwd()): P
     console.log(
       `\nkept — your project content, written with speclaw (delete it yourself if you want):\n  ${plan.kept.join("\n  ")}`,
     );
+  if (plan.edited.length)
+    ui.warn(
+      `edited by hand since speclaw wrote them — removed with ai-specs/:\n  ${plan.edited.join("\n  ")}`,
+    );
   if (flags["dry-run"]) return;
   if (!flags.yes) {
     if (!uninstallPrompt.isInteractive()) {

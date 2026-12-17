@@ -18,4 +18,4 @@
 - [x] 2.3 Manual verification: init for claude/cursor/codex in a temp repo, dry run, refused without TTY, `--yes`; doctor on this machine
 - [x] 2.4 Docs: README, CHANGELOG
 - [x] 2.5 Write the discipline reports under reports/
-- [ ] 2.6 Archive the change within the same PR
+- [x] 2.6 Archive the change within the same PR
