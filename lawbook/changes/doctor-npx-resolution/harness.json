@@ -1,7 +1,7 @@
 {
   "version": 1,
   "change": "doctor-npx-resolution",
-  "stage": "implementing",
+  "stage": "reviewing",
   "level": 1,
   "iteration": 1,
   "maxRework": 3,
@@ -45,6 +45,13 @@
       "to": "implementing",
       "op": "rework",
       "note": "Review FAIL: api.md (written in parallel, committed); hardening of npxVersion"
+    },
+    {
+      "at": "2026-12-17T15:28:35.658Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: api.md committed; probe hardening; 11/11"
     }
   ]
 }

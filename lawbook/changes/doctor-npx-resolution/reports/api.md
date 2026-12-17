@@ -1,6 +1,6 @@
 # api report — doctor-npx-resolution
 
-**Discipline:** api · **Change:** doctor-npx-resolution · **Date:** 2026-12-17 · **Branch:** fix/doctor-npx-resolution
+**Discipline:** api · **Change:** doctor-npx-resolution · **Date:** 2026-12-17 · **Branch:** fix/doctor-npx-resolution · **cwd:** /Users/esneiderbravo/Projects/speclaw
 
 ## Contract
 
@@ -17,8 +17,8 @@
 A `warn` never fails `doctor`'s exit code beyond what other warnings already do. **Auth:** none.
 **Side effect:** one `npx -y @esneiderbravo/speclaw@<pin> --version` per distinct pin, in the
 project directory (30 s timeout, update notifier off; `--offline` sets `npm_config_offline`). The
-spec is built from the package name and a version matched by `^\d+\.\d+\.\d+`; npx is spawned
-without a shell.
+spec is built from the package name and a version matched by `^\d+\.\d+\.\d+(?:-[\w.]+)?$`; npx is spawned
+without a shell (through one on Windows, for the `npx.cmd` shim).
 
 ## How it was exercised
 
@@ -28,4 +28,4 @@ offline skip); `test/unit/npx-resolve.test.ts`; `speclaw doctor --offline` on th
 
 ## Verdict
 
-PASS — one new, read-only check id with documented statuses.
+PASS — one new check id with documented statuses; its only side effect is the npx run above.

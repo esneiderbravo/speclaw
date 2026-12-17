@@ -63,11 +63,13 @@ export function npxVersion(cwd: string, spec: string, offline: boolean): Promise
     let out = "";
     let child;
     try {
-      // Windows ships npx as a .cmd shim; no shell either way.
-      const bin = process.platform === "win32" ? "npx.cmd" : "npx";
-      child = spawn(bin, ["-y", spec, "--version"], {
+      // Windows ships npx as a .cmd shim, which Node only spawns through a shell
+      // (CVE-2024-27980); the arguments are fixed and the version validated.
+      const win = process.platform === "win32";
+      child = spawn(win ? "npx.cmd" : "npx", ["-y", spec, "--version"], {
         cwd,
         env,
+        shell: win,
         stdio: ["ignore", "pipe", "ignore"],
       });
     } catch {

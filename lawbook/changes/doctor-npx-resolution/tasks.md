@@ -7,4 +7,4 @@
 - [x] Manual: doctor here after the stray install was removed → `npx runs 2.1.11 as pinned`; repro attempts in `/tmp` recorded
 - [x] Run the quality gates and verify they pass
 - [x] Discipline report under reports/
-- [ ] Archive the change within the same PR
+- [x] Archive the change within the same PR
