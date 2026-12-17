@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.14] — 2026-12-17
+
+### Added
+
+- `speclaw lawbook mine <path> [--capability C] [--change N] [--json]`: drafts a
+  first spec for code that has none, from the Compass index (no model). Every
+  top-level symbol under the path that the rest of the code or a test uses
+  becomes a requirement — with its definition and callers — and every test
+  that exercises it lends its title as a scenario. The draft lands in a new
+  level-2 change with the placeholder marker, so `lawbook sync` refuses it
+  until the requirements are written; an existing capability is never
+  overwritten.
+
 ## [2.1.13] — 2026-12-17
 
 ### Added
