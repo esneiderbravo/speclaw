@@ -22,6 +22,7 @@ import {
 } from "./compass-gate.js";
 import { buildStatusSummary, type CortexStatusSummary } from "./status.js";
 import { resolveChangeDir, type ResolvedChangeDir } from "./paths.js";
+import { secondReviewBlocker } from "./second-review.js";
 
 export { resolveChangeDir, type ResolvedChangeDir } from "./paths.js";
 
@@ -299,6 +300,11 @@ export function handleHarness(args: HarnessHandleArgs): HarnessAdvanceResult | H
     }
 
     const to = allowedAdvance(current.stage, level, args.verdict ?? undefined);
+    // An opted-in second reviewer must have passed this review round too.
+    if (current.stage === "reviewing") {
+      const blocker = secondReviewBlocker(projectPath, change, current);
+      if (blocker) throw new Error(`harness advance from reviewing refused: ${blocker}`);
+    }
 
     // Compass-first gate: runs before any write, so a strict rejection leaves
     // harness.json byte-identical.

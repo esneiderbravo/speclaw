@@ -17,6 +17,7 @@ import {
 } from "./harness.js";
 import { briefForStage } from "./brief.js";
 import { buildReviewHandoff } from "./review.js";
+import { secondReviewHint } from "./second-review.js";
 import { fitStatusResult } from "./status.js";
 
 export const cortexActions = [...harnessOps, "brief"] as const;
@@ -58,7 +59,14 @@ export function registerCortex(server: McpServer, opts: RegisterOpts = {}): void
         const brief = briefForStage(state?.stage ?? null);
         // The reviewer gets the diff on disk and a scoped prompt, not the repo.
         const review =
-          state?.stage === "reviewing" ? { review: buildReviewHandoff(projectPath, change) } : {};
+          state?.stage === "reviewing"
+            ? {
+                review: {
+                  ...buildReviewHandoff(projectPath, change),
+                  secondReviewer: secondReviewHint(projectPath, change),
+                },
+              }
+            : {};
         return text(JSON.stringify({ state, ...brief, ...review }, null, 2));
       }
       const result = handleHarness({

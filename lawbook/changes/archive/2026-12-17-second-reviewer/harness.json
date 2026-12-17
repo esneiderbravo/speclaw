@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "change": "second-reviewer",
+  "stage": "done",
+  "level": 2,
+  "iteration": 2,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T22:05:27.319Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start"
+    },
+    {
+      "at": "2026-12-17T22:05:30.301Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T22:05:30.343Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T22:05:30.388Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T22:08:10.283Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: gate disabled by SPECLAW_SECOND_REVIEWER=off / no command; Codex second review FAIL: reviewer can edit the tree, MCP brief untested, api.md structure"
+    },
+    {
+      "at": "2026-12-17T22:11:38.811Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T22:13:34.142Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL round 1: treeChanged voided by parallel reviewer writes to reports/; Codex: read-only reviewer commands"
+    },
+    {
+      "at": "2026-12-17T22:15:44.179Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance"
+    },
+    {
+      "at": "2026-12-17T22:17:32.315Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Cortex review PASS round 2; Codex second review FAIL on design (ignored files / task 2.6) — documented, gate off"
+    },
+    {
+      "at": "2026-12-17T22:17:32.357Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "223/223 related tests, check clean, 4 real CLIs read-only"
+    },
+    {
+      "at": "2026-12-17T22:17:32.887Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

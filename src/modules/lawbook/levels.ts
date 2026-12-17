@@ -660,8 +660,9 @@ export function hasDisciplineReport(changeDir: string): boolean {
   return fs.readdirSync(reportsDir).some((n) => {
     if (!n.endsWith(".md")) return false;
     const lower = n.toLowerCase();
-    // README scaffold and reviewer harness verdict are not discipline evidence.
-    if (lower === "readme.md" || lower === "review.md") return false;
+    // README scaffold and reviewer verdicts (Cortex and second) are not discipline evidence.
+    if (lower === "readme.md" || lower === "review.md" || lower === "review-second.md")
+      return false;
     return true;
   });
 }

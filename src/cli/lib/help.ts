@@ -43,7 +43,7 @@ Compass (code intelligence — the same surface agents use via MCP)
   visualize [node]         Interactive HTML graph → .speclaw/graph.html
 
 Cortex (One brain. Many agents. — multi-agent loop)
-  cortex <op>              status|start|advance|rework|brief — drive harness.json (--change)
+  cortex <op>              status|start|advance|rework|brief|second-review — drive harness.json (--change)
 
 Lawbook (spec-driven workflow)
   ship <name>              Fast path: gates once → report → archive (level 0)
@@ -406,9 +406,15 @@ Options
   },
   {
     name: "cortex",
-    usage: `Usage: speclaw cortex <status|start|advance|rework|brief> [change] [options]
+    usage: `Usage: speclaw cortex <status|start|advance|rework|brief|second-review> [change] [options]
 
 Drive a change's Cortex harness (harness.json).
+
+second-review runs an optional external reviewer on the change's diff — the
+command in SPECLAW_SECOND_REVIEWER or cortex.secondReviewer (lawbook/config.yaml),
+e.g. 'codex exec -s read-only -' or 'claude -p --permission-mode plan'; prompt on stdin — and writes
+reports/review-second.md. Exit 0 on PASS, 1 otherwise. With
+cortex.secondReviewerGate: true, leaving reviewing with PASS needs it.
 
 Options
   --change <name>      The change (or pass it as the second argument)

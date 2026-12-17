@@ -87,6 +87,46 @@ Lawbook owns **specs, ceremony, coverage, and drift**. Cortex owns the
 
 Max **3** review/test → implement reworks; then the coordinator asks the human.
 
+**An optional second reviewer.** Another agent CLI — another model, another
+vendor — can review the same diff with the same checklist:
+`speclaw cortex second-review <change>` runs the command in
+`SPECLAW_SECOND_REVIEWER` (per developer; `off` disables) or else
+`cortex.secondReviewer` in `lawbook/config.yaml`, with the prompt (checklist,
+tasks and the diff inline) on stdin and in `$SPECLAW_REVIEW_PROMPT_FILE`, and
+writes its stdout to `reports/review-second.md` with the parsed verdict. Exit 0
+on PASS, 1 on FAIL or no verdict (non-zero exit, timeout). Nothing runs unless
+it is configured and called; the `reviewing` brief names it when configured.
+
+```yaml
+cortex:
+  secondReviewer: "codex exec -s read-only -"   # read-only modes, see below
+  secondReviewerTimeoutSeconds: 600   # default 600
+  secondReviewerGate: false           # true: leaving reviewing with PASS needs its PASS for this round
+```
+
+The command runs with your environment (agent CLIs need their auth) in the
+project root, like `npm test`: review a PR's changes to `cortex.secondReviewer`
+before running it — the brief shows whether the command came from `env` or
+`config`. A reviewer that changes the change's diff while it runs gets no
+verdict. The gate is the team's: `SPECLAW_SECOND_REVIEWER=off` turns the
+command off locally but never lifts `secondReviewerGate`, and the report
+header it reads is a convention that keeps agents in step, not a signature.
+
+Run each CLI in its read-only mode — the edit check only sees the change's
+diff, not ignored files such as `.env`:
+
+| CLI | Command |
+|---|---|
+| Claude Code | `claude -p --permission-mode plan` |
+| Codex | `codex exec -s read-only -` |
+| Cursor | `agent -p --trust --mode ask "$(cat)"` |
+| Copilot | `copilot -s --deny-tool write -p "$(cat)"` |
+
+Measured with those commands on a planted bug (a test that overwrites the
+checkout's `.env`): Claude 19 s, Copilot 24 s, Codex 28 s, Cursor 33 s — all
+four FAIL on it, none changed a file. The gate checks the round: a
+second PASS from before a rework does not count.
+
 **The level is re-read on every move.** `advance` and `rework` read
 `confirmedLevel` from `change.json` before routing and store it as the harness
 `level`, so a `lawbook_change` action `level` set after `start` governs the
@@ -210,7 +250,7 @@ with `stateOmitted: true`. The CLI and `harness.json` keep the full history.
 
 - **Skill / command** — `cortex` / `/lawbook/cortex` (coordinator; never implements product code)
 - **MCP** — canonical tool `cortex` (9th suite tool alongside Compass / Lawbook / Foundation)
-- **CLI** — `speclaw cortex status|start|advance|rework|brief`
+- **CLI** — `speclaw cortex status|start|advance|rework|brief|second-review`
 
 Per-stage skills remain (`explore`, `draft`, `build`, `test`, `sync`, `archive`)
 for forcing a single role.
