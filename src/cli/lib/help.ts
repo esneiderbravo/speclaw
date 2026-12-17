@@ -53,6 +53,7 @@ Lawbook (spec-driven workflow)
   lawbook level <mode>     Propose/set/promote/explain ceremony level (--json)
   lawbook draft <name>     Scaffold a feature change (--level N, --capability C, --json)
   lawbook draft --bug <c>  Scaffold a bug change (bugfix.md + reports)
+  lawbook mine <path>      Draft a spec for unspecified code from the index (--capability C)
   lawbook investigate      Rank bug suspects from graph (--symptom / --stack-trace, --json)
   lawbook validate <c>     Validate a change's artifacts
   lawbook sync <c>         Promote delta specs to canonical
@@ -429,6 +430,9 @@ Options
   draft <name>                 Scaffold a feature change (--level N, --capability C)
   draft --bug <name>           Scaffold a bug change (bugfix.md + reports;
                                level unconfirmed unless --level N)
+  mine <path>                  Draft a spec for unspecified code from the Compass index:
+                               a requirement per symbol used from outside, a scenario per
+                               test title (--capability C, --change N)
   investigate                  Rank bug suspects (--symptom, --stack-trace, --symbol, --path)
   validate <change>            Validate a change's artifacts
   sync <change>                Promote delta specs to canonical
