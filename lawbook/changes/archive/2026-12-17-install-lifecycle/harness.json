@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "change": "install-lifecycle",
+  "stage": "done",
+  "level": 2,
+  "iteration": 0,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T14:12:57.785Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: scaffold writes, manifest baselines, ensureGitignore, Claude MCP scopes"
+    },
+    {
+      "at": "2026-12-17T14:12:57.825Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    },
+    {
+      "at": "2026-12-17T14:12:57.864Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    },
+    {
+      "at": "2026-12-17T14:12:57.905Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "proposal/design/tasks/spec; uninstall plan/apply + CLI; doctor shadow warning; 477/477"
+    },
+    {
+      "at": "2026-12-17T14:15:55.717Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Review PASS on the working tree; gitignore fix and non-blocking items committed"
+    },
+    {
+      "at": "2026-12-17T14:15:55.753Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-17: check/build exit 0, affected 479/479; manual uninstall run and doctor on this machine"
+    },
+    {
+      "at": "2026-12-17T14:15:56.482Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

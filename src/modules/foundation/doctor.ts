@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AGENTS, agentById, detectConfiguredAgents, readMcpConfig } from "../../shared/agents.js";
 import { codexTrusted, copilotTrusted } from "../../shared/agent-trust.js";
+import { claudeShadowingSpeclaw } from "../../shared/claude-scope.js";
 import { isMinimalMode, packageRoot } from "../../shared/exposure.js";
 import { isGitRepo } from "../../shared/git.js";
 import { readManifest } from "../../shared/manifest.js";
@@ -338,11 +339,28 @@ function symlinkChecks(projectPath: string): DoctorCheck {
  * trusted: a warning with how to trust it, or null. Reads the user's agent
  * config only — speclaw never writes trust on the user's behalf.
  */
-function trustGap(projectPath: string, agentId: string): DoctorCheck["remedy"] | null {
+function trustGap(projectPath: string, agentId: string): { detail: string; remedy: string } | null {
   if (agentId === "codex" && codexTrusted(projectPath) === false)
-    return "Codex loads a project's .codex/config.toml only once the project is trusted: run `codex` here and trust it";
+    return {
+      detail: "Codex does not trust the project yet",
+      remedy:
+        "Codex loads a project's .codex/config.toml only once the project is trusted: run `codex` here and trust it",
+    };
+  // Covers: req~claude-scope-shadow~1
+  if (agentId === "claude" || agentId === "agents") {
+    const shadow = claudeShadowingSpeclaw(projectPath);
+    if (shadow)
+      return {
+        detail: "another speclaw server may run instead",
+        remedy: `Claude Code also has a ${shadow.scope}-scope \`speclaw\` (${[shadow.command, ...shadow.args].join(" ")}) that may run instead of this project's pinned one: \`claude mcp remove speclaw -s ${shadow.scope}\``,
+      };
+  }
   if (agentId === "agents" && copilotTrusted(projectPath) === false)
-    return "GitHub Copilot CLI skips .mcp.json until the folder is trusted: run `copilot` here and trust it (or add it to trustedFolders in ~/.copilot/config.json)";
+    return {
+      detail: "GitHub Copilot CLI does not trust the project yet",
+      remedy:
+        "GitHub Copilot CLI skips .mcp.json until the folder is trusted: run `copilot` here and trust it (or add it to trustedFolders in ~/.copilot/config.json)",
+    };
   return null;
 }
 
@@ -380,8 +398,8 @@ async function mcpCheckAsync(projectPath: string, agentId: string): Promise<Doct
         title,
         status: "warn",
         value: tools.length,
-        detail: `${agent.mcpFile} configured, but ${agentId === "codex" ? "Codex" : "GitHub Copilot CLI"} does not trust the project yet`,
-        remedy: gap,
+        detail: `${agent.mcpFile} configured, but ${gap.detail}`,
+        remedy: gap.remedy,
       };
     }
     return {

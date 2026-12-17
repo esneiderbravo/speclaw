@@ -21,6 +21,7 @@ Setup
                            migrates with this binary; --minimal persists minimal exposure)
   agent list               Show which agents are configured
   agent add <id>           Configure another agent later (symlinks + MCP)
+  uninstall                Remove speclaw's wiring and local state (--dry-run, --yes)
 
 Compass (code intelligence — the same surface agents use via MCP)
   index                    (Re)build the local code graph (--force / --prune / --json)
@@ -191,6 +192,20 @@ Keep the Compass index fresh: re-index changed files until interrupted (Ctrl-C).
 The Claude Code Stop hook. On a feature branch whose work changed since the
 last ship, runs \`speclaw ship\` for the change named after the branch. Prints
 nothing on stdout; a failing gate goes to stderr with exit 2 once.
+`,
+  },
+  {
+    name: "uninstall",
+    usage: `Usage: speclaw uninstall [--dry-run] [--yes]
+
+Remove what speclaw wired into this project: its hooks and MCP entries in each
+agent's config (a user's own are kept), the agent links into ai-specs/,
+ai-specs/, .speclaw/, speclaw.lock, and its .gitignore blocks. Your project
+content — LAWS.md, CLAUDE.md, AGENTS.md, docs/standards/, lawbook/,
+CODEOWNERS — is kept and listed.
+
+  --dry-run   Print the plan; change nothing
+  --yes       Do not ask (required when not in a terminal)
 `,
   },
   {
