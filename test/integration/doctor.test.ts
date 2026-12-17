@@ -187,3 +187,38 @@ test("doctor warns when a user-scope speclaw may run instead of the project's", 
   assert.equal(mcp.status, "warn");
   assert.match(mcp.remedy ?? "", /claude mcp remove speclaw -s user/);
 });
+
+// Covers: req~npx-resolution~1
+test("doctor checks that npx runs the pinned speclaw, and names a possible cause", async (t) => {
+  const root = tmpRepo(t);
+  scaffold(root, sampleProfile(), [], ["claude"]);
+  const pin = JSON.parse(
+    fs.readFileSync(path.join(root, ".mcp.json"), "utf8"),
+  ).mcpServers.speclaw.args[1].split("@")[2] as string;
+  const check = async (npxVersion: (cwd: string, spec: string) => Promise<string | null>) =>
+    (await doctor(root, { offline: true, npxVersion })).sections
+      .flatMap((s) => s.checks)
+      .find((c) => c.id === "cfg.mcp.resolve")!;
+
+  const ok = await check(async (_cwd, spec) => spec.split("@")[2]!);
+  assert.equal(ok.status, "ok");
+  assert.match(ok.detail ?? "", /as pinned/);
+
+  // An old speclaw installed in the project itself stands in for a stray parent install.
+  fs.mkdirSync(path.join(root, "node_modules", "@esneiderbravo", "speclaw"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "node_modules", "@esneiderbravo", "speclaw", "package.json"),
+    JSON.stringify({ name: "@esneiderbravo/speclaw", version: "2.0.13" }),
+  );
+  const wrong = await check(async () => "2.0.13");
+  assert.equal(wrong.status, "warn");
+  assert.equal(wrong.detail, `pins ${pin}, npx runs 2.0.13`);
+  assert.match(
+    wrong.remedy ?? "",
+    /possible cause: a speclaw 2\.0\.13 installed in .*node_modules/,
+  );
+
+  const offline = await check(async () => null);
+  assert.equal(offline.status, "skip");
+  assert.match(offline.detail ?? "", /offline \(not in the npx cache\)/);
+});
