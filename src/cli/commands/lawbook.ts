@@ -8,6 +8,7 @@ import {
 import { handleLevel } from "../../modules/lawbook/quick.js";
 import { scaffoldBugfix } from "../../modules/lawbook/bugfix.js";
 import { scaffoldFeature } from "../../modules/lawbook/scaffold-change.js";
+import { mineIntoChange } from "../../modules/lawbook/mine.js";
 import { investigate, formatInvestigateResult } from "../../modules/lawbook/investigate.js";
 import { Flags, list } from "../lib/args.js";
 import { ui } from "../lib/ui.js";
@@ -166,6 +167,24 @@ export async function runSpec(flags: Flags): Promise<void> {
             (result.level === null
               ? "(level unconfirmed — run `speclaw lawbook level set`)"
               : `(level ${result.level})`),
+        );
+        return;
+      }
+      case "mine": {
+        const target = req(change, "lawbook mine <path> [--capability C] [--change N] [--json]");
+        const r = mineIntoChange(cwd, target, {
+          capability: typeof flags.capability === "string" ? flags.capability : undefined,
+          change: typeof flags.change === "string" ? flags.change : undefined,
+        });
+        if (flags.json) {
+          console.log(JSON.stringify(r, null, 2));
+          return;
+        }
+        ui.ok(
+          `mined ${target}: ${r.requirements} requirement(s), ${r.scenarios} scenario(s) → ${r.specPath}`,
+        );
+        ui.info(
+          "write each SHALL and Given/When/Then from the code, then delete the placeholder marker",
         );
         return;
       }
