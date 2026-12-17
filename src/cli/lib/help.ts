@@ -73,6 +73,7 @@ Other
                            (keeps drifted strict digests; --force re-baselines, TTY only)
   laws accept <path>       Interactively accept a changed rule-file digest (TTY only)
   laws scan                Scan rule/skill files for prompt-injection patterns
+  laws propose             Draft laws from recurring review failures (--write, --json)
   verify                   Verify laws + integrity for CI: exit codes, --sarif, --json, --strict-engines
   mcp                      Start the MCP server (used by your agent's config)
   help                     Show this help
@@ -536,6 +537,9 @@ Options
                          re-baselines them (interactive TTY only; --note)
   accept <path>          Accept a changed rule-file digest (interactive TTY only; --note)
   scan                   Scan rule/skill files for prompt-injection patterns
+  propose                Draft laws from what sent archived changes back (reworks,
+                         blocking review findings); --min-changes N (2), --json,
+                         --write → lawbook/proposals/laws-<date>.md (drafts only)
 `,
   },
   {

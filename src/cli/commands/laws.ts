@@ -37,6 +37,40 @@ const LAWS_SUBS = "verify|compile|import|lock|accept|scan";
 // Covers: req~laws-integrity-cli~1, req~laws-accept-human~1
 export async function runLaws(flags: Flags): Promise<void> {
   const sub = flags._[0];
+  // Covers: req~laws-propose~1
+  if (sub === "propose") {
+    const { proposeLaws, renderProposals } = await import("../../modules/lawbook/propose-laws.js");
+    const min = Number(flags["min-changes"] ?? 2);
+    if (!Number.isInteger(min) || min < 1) {
+      ui.err("--min-changes takes a whole number of at least 1");
+      process.exit(1);
+    }
+    const proposals = proposeLaws(process.cwd(), min);
+    if (flags.json) {
+      console.log(JSON.stringify(proposals, null, 2));
+      return;
+    }
+    const date = new Date().toISOString().slice(0, 10);
+    if (flags.write) {
+      const rel = path.join("lawbook", "proposals", `laws-${date}.md`);
+      fs.mkdirSync(path.dirname(rel), { recursive: true });
+      fs.writeFileSync(rel, renderProposals(proposals, date));
+      ui.ok(`${proposals.length} draft law(s) → ${rel} (review them; nothing is active)`);
+      return;
+    }
+    ui.heading("speclaw laws propose");
+    if (proposals.length === 0) {
+      ui.info(`no defect class sent back ${min} or more archived changes`);
+      return;
+    }
+    for (const p of proposals) {
+      console.log(`  ${p.id}  ${p.title}`);
+      console.log(`    sent back ${p.changes.length}: ${p.changes.join(", ")}`);
+      console.log(`    scope: ${p.scope.join(", ") || "src/**"}`);
+    }
+    ui.info("speclaw laws propose --write drafts them into lawbook/proposals/ for review");
+    return;
+  }
   if (sub === "compile") {
     const agents = list(flags.agent);
     const report = compileLaws({
