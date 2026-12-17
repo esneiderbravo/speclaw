@@ -5,6 +5,21 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.11] — 2026-12-17
+
+### Added
+
+- `speclaw uninstall [--dry-run] [--yes]`: removes what speclaw wired into a
+  project — its hooks and MCP entries (JSON and Codex TOML), the agent links,
+  `ai-specs/`, `.speclaw/`, `speclaw.lock`, its `.gitignore` blocks — and
+  leaves every hook, MCP server, setting and ignore line it did not write. The
+  project's content (`LAWS.md`, `CLAUDE.md`, `AGENTS.md`, `docs/standards/`,
+  `lawbook/`, `CODEOWNERS`) is kept and listed. `--dry-run` prints the plan;
+  without `--yes` it asks, and refuses when there is no terminal.
+- `speclaw doctor` warns when Claude Code has a user- or local-scope `speclaw`
+  MCP server that may run instead of the project's pinned one, and names the
+  `claude mcp remove speclaw -s <scope>` command.
+
 ## [2.1.10] — 2026-12-15
 
 ### Added
