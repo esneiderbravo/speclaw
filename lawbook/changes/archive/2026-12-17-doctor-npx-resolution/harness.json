@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "change": "doctor-npx-resolution",
+  "stage": "done",
+  "level": 1,
+  "iteration": 1,
+  "maxRework": 3,
+  "verdicts": {
+    "review": "PASS",
+    "test": "PASS"
+  },
+  "openQuestions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:25:29.433Z",
+      "from": "exploring",
+      "to": "exploring",
+      "op": "start",
+      "note": "explored: npx resolution in and out of home; repro attempts"
+    },
+    {
+      "at": "2026-12-17T15:25:29.470Z",
+      "from": "exploring",
+      "to": "planning",
+      "op": "advance",
+      "note": "record/tasks/spec; npx-resolve + doctor check; 57/57"
+    },
+    {
+      "at": "2026-12-17T15:25:29.508Z",
+      "from": "planning",
+      "to": "implementing",
+      "op": "advance",
+      "note": "record/tasks/spec; npx-resolve + doctor check; 57/57"
+    },
+    {
+      "at": "2026-12-17T15:25:29.547Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "record/tasks/spec; npx-resolve + doctor check; 57/57"
+    },
+    {
+      "at": "2026-12-17T15:27:09.229Z",
+      "from": "reviewing",
+      "to": "implementing",
+      "op": "rework",
+      "note": "Review FAIL: api.md (written in parallel, committed); hardening of npxVersion"
+    },
+    {
+      "at": "2026-12-17T15:28:35.658Z",
+      "from": "implementing",
+      "to": "reviewing",
+      "op": "advance",
+      "note": "rework 1: api.md committed; probe hardening; 11/11"
+    },
+    {
+      "at": "2026-12-17T15:30:15.716Z",
+      "from": "reviewing",
+      "to": "testing",
+      "op": "advance",
+      "note": "Re-review PASS; Windows shell spawn and api.md wording folded in"
+    },
+    {
+      "at": "2026-12-17T15:30:15.753Z",
+      "from": "testing",
+      "to": "archiving",
+      "op": "advance",
+      "note": "tests observed 2026-12-17: check/build exit 0, 57+/57+ affected; doctor here ok"
+    },
+    {
+      "at": "2026-12-17T15:30:16.274Z",
+      "from": "archiving",
+      "to": "done",
+      "op": "advance",
+      "note": "archived by lawbook archive"
+    }
+  ]
+}

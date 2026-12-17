@@ -39,3 +39,19 @@ WHEN `speclaw doctor` checks a Claude Code project and Claude Code has a `specla
 - Given `~/.claude.json` registers `speclaw` as `npx -y @esneiderbravo/speclaw mcp`
 - When `speclaw doctor` runs
 - Then `mcp · claude` warns and names `claude mcp remove speclaw -s user`
+
+### Requirement: Doctor checks that npx runs the pinned speclaw `req~npx-resolution~1`
+
+Needs: impl, utest
+
+WHEN `speclaw doctor` finds an agent MCP entry that pins `npx -y @esneiderbravo/speclaw@<version> mcp`, the system SHALL run `npx -y @esneiderbravo/speclaw@<version> --version` in the project once per pinned version and warn when it prints another version, naming an installed speclaw of another version in the project or a directory above it as a possible cause; offline, a version npx cannot run SHALL be reported as skipped, not as a failure.
+
+#### Scenario: A stray older install wins
+- Given the project's `.mcp.json` pins 2.1.11 and an installed speclaw 2.0.13 sits in a `node_modules` above the project
+- When `speclaw doctor` runs and npx prints 2.0.13
+- Then `mcp · runs pinned version` warns `pins 2.1.11, npx runs 2.0.13` and names that `node_modules` as a possible cause
+
+#### Scenario: The pin runs
+- Given npx prints the pinned version
+- When `speclaw doctor` runs
+- Then the check is ok

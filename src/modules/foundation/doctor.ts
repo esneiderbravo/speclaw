@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { AGENTS, agentById, detectConfiguredAgents, readMcpConfig } from "../../shared/agents.js";
+import {
+  AGENTS,
+  type AgentDef,
+  agentById,
+  detectConfiguredAgents,
+  readMcpConfig,
+} from "../../shared/agents.js";
 import { codexTrusted, copilotTrusted } from "../../shared/agent-trust.js";
 import { claudeShadowingSpeclaw } from "../../shared/claude-scope.js";
 import { isMinimalMode, packageRoot } from "../../shared/exposure.js";
@@ -20,6 +26,7 @@ import { scanRetiredToolReferences } from "../../shared/deprecation.js";
 import { CANONICAL_TOOLS, isCanonicalTool } from "../../shared/tool-catalog.js";
 import { discoverIntegrityPaths, lockfilePath, readLockfile, rootDigest } from "./lock.js";
 import { HOOK_IDS, HOOK_PROFILES, hookSettings } from "./hook-profile.js";
+import { npxVersion, pinnedVersion, shadowingInstall } from "../../shared/npx-resolve.js";
 
 /** Pass / warn / fail / not-applicable for a single diagnostic check. */
 export type CheckStatus = "ok" | "warn" | "error" | "skip";
@@ -68,6 +75,11 @@ export interface DoctorReport {
 export interface DoctorOptions {
   /** Skip registry / network checks. */
   offline?: boolean;
+  /**
+   * What `npx -y <spec> --version` prints in the project (test seam; the
+   * default spawns npx).
+   */
+  npxVersion?: (cwd: string, spec: string, offline: boolean) => Promise<string | null>;
   /** Redact paths (default true). */
   redact?: boolean;
 }
@@ -362,6 +374,55 @@ function trustGap(projectPath: string, agentId: string): { detail: string; remed
         "GitHub Copilot CLI skips .mcp.json until the folder is trusted: run `copilot` here and trust it (or add it to trustedFolders in ~/.copilot/config.json)",
     };
   return null;
+}
+
+/**
+ * Whether the speclaw an agent's MCP entry pins is the one npx really starts
+ * in this project. npx runs an installed copy found in the project or any
+ * directory above it, whatever version that is; the stock entry only pins
+ * what it would fetch. One `npx --version` per distinct pin.
+ */
+async function mcpResolveCheck(
+  projectPath: string,
+  agents: AgentDef[],
+  offline: boolean,
+  run: DoctorOptions["npxVersion"] = npxVersion,
+): Promise<DoctorCheck> {
+  // Covers: req~npx-resolution~1
+  const id = "cfg.mcp.resolve";
+  const title = "mcp · runs pinned version";
+  const pins = new Set<string>();
+  for (const a of agents) {
+    const state = readMcpConfig(projectPath, a);
+    const pin =
+      state.kind === "present" && state.command === "npx" ? pinnedVersion(state.args) : null;
+    if (pin) pins.add(pin);
+  }
+  if (pins.size === 0) return { id, title, status: "skip", detail: "no pinned npx entry" };
+  const wrong: string[] = [];
+  const unknown: string[] = [];
+  let remedy: string | undefined;
+  for (const pin of pins) {
+    const got = await run(projectPath, `${pkgName()}@${pin}`, offline);
+    if (got === null) unknown.push(pin);
+    else if (got !== pin) {
+      wrong.push(`pins ${pin}, npx runs ${got}`);
+      const shadow = shadowingInstall(projectPath, pin);
+      remedy = shadow
+        ? `possible cause: a speclaw ${shadow.version} installed in ${shadow.dir}/node_modules — remove that install, or add ${pkgName()}@${pin} to this project, then restart the agent`
+        : `npx resolves another copy: run \`npx -y ${pkgName()}@${pin} --version\` here to see it`;
+    }
+  }
+  if (wrong.length)
+    return { id, title, status: "warn", detail: wrong.join("; "), ...(remedy ? { remedy } : {}) };
+  if (unknown.length)
+    return {
+      id,
+      title,
+      status: "skip",
+      detail: `could not run ${unknown.join(", ")}${offline ? " offline (not in the npx cache)" : ""}`,
+    };
+  return { id, title, status: "ok", detail: `npx runs ${[...pins].join(", ")} as pinned` };
 }
 
 async function mcpCheckAsync(projectPath: string, agentId: string): Promise<DoctorCheck> {
@@ -1058,6 +1119,9 @@ export async function doctor(projectPath: string, opts: DoctorOptions = {}): Pro
       for (const a of mcpAgents) {
         configuration.push(await mcpCheckAsync(projectPath, a.id));
       }
+      configuration.push(
+        await mcpResolveCheck(projectPath, mcpAgents, opts.offline ?? false, opts.npxVersion),
+      );
     }
   }
 
