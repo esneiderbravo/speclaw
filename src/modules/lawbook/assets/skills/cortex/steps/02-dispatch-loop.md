@@ -13,6 +13,12 @@ For the current Cortex stage (`cortex` action `brief` or `status`):
      unchanged. The reviewer works from the diff and `compass_diff_context`,
      checks the defect classes, and writes a `reports/review.md` of at most
      40 lines. Do not widen its scope to the whole repo.
+   - **Second reviewer (opt-in).** When `brief` also returns
+     `review.secondReviewer`, run `speclaw cortex second-review <change>`
+     alongside the reviewer: another agent CLI reviews the same diff into
+     `reports/review-second.md` (exit 0 = PASS). A FAIL is a finding like any
+     other; with `gate: true`, `advance` from reviewing refuses until it passes
+     for this round.
    - When the role is the planner, paste the explorer brief into the prompt
      unchanged: symbols with files, callers and callees, blast radius,
      standards already read, recommended approach, open questions, and gaps.
