@@ -5,6 +5,17 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.12] — 2026-12-17
+
+### Added
+
+- `speclaw doctor` checks that the speclaw an agent's MCP entry pins is the one
+  npx really runs in the project (`mcp · runs pinned version`): it runs
+  `npx -y @esneiderbravo/speclaw@<pin> --version` there and warns when another
+  version answers, naming an installed speclaw of another version above the
+  project as a possible cause. A stray install in a home directory had kept
+  projects on 2.0.13 while their `.mcp.json` pinned 2.1.11.
+
 ## [2.1.11] — 2026-12-17
 
 ### Added
