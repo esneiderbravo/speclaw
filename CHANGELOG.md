@@ -5,6 +5,21 @@ All notable changes to this project are documented here. Speclaw follows
 
 ## [Unreleased]
 
+## [2.1.15] — 2026-12-17
+
+### Added
+
+- An optional second reviewer: `speclaw cortex second-review <change>` has
+  another agent CLI in its read-only mode — `claude -p --permission-mode plan`,
+  `codex exec -s read-only -`, `agent -p --trust --mode ask "$(cat)"`,
+  `copilot -s --deny-tool write -p "$(cat)"` — review the change's diff with the
+  Cortex checklist and writes its review to `reports/review-second.md` (exit 0
+  on PASS). A reviewer that changes the diff gets no verdict. The
+  command comes from `SPECLAW_SECOND_REVIEWER` or `cortex.secondReviewer` in
+  `lawbook/config.yaml`; `cortex.secondReviewerGate: true` makes leaving
+  `reviewing` with PASS wait for its PASS in the same round. Nothing runs unless
+  configured and called.
+
 ## [2.1.14] — 2026-12-17
 
 ### Added
