@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { tmpRepo } from "../helpers/env.js";
 import { sampleProfile } from "../helpers/fixtures.js";
@@ -11,6 +12,8 @@ import { writeLawManifest } from "../../src/modules/foundation/laws.js";
 // A developer's own hook overrides must not change what these tests see.
 delete process.env.SPECLAW_HOOK_PROFILE;
 delete process.env.SPECLAW_DISABLED_HOOKS;
+// The developer's own ~/.claude.json (a user-scope speclaw, say) must not change what doctor reports here.
+process.env.HOME = fs.mkdtempSync(path.join(os.tmpdir(), "speclaw-home-"));
 
 test("doctor reports an empty project with skip configuration and remediation", async (t) => {
   const root = tmpRepo(t);
@@ -163,4 +166,23 @@ test("doctor names the hook profile and warns when bloqueo laws lose pre:laws", 
   const typo = await hooksOf();
   assert.equal(typo.status, "warn");
   assert.match(typo.detail ?? "", /unknown: pre-laws-typo/);
+});
+
+// Covers: req~claude-scope-shadow~1
+test("doctor warns when a user-scope speclaw may run instead of the project's", async (t) => {
+  const root = tmpRepo(t);
+  scaffold(root, sampleProfile(), [], ["claude"]);
+  const home = process.env.HOME!;
+  fs.writeFileSync(
+    path.join(home, ".claude.json"),
+    JSON.stringify({
+      mcpServers: { speclaw: { command: "npx", args: ["-y", "@esneiderbravo/speclaw", "mcp"] } },
+    }),
+  );
+  t.after(() => fs.rmSync(path.join(home, ".claude.json"), { force: true }));
+  const mcp = (await doctor(root, { offline: true })).sections
+    .flatMap((s) => s.checks)
+    .find((c) => c.id === "cfg.mcp.claude")!;
+  assert.equal(mcp.status, "warn");
+  assert.match(mcp.remedy ?? "", /claude mcp remove speclaw -s user/);
 });

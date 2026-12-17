@@ -114,7 +114,7 @@ export function mcpEntry(): McpEntry {
  * @param entry - The existing `mcpServers.speclaw` value.
  * @returns True for `{ type?, command: "npx", args: ["-y", <pkg>[@<v>], "mcp"] }`.
  */
-function isStockMcpEntry(entry: unknown): boolean {
+export function isStockMcpEntry(entry: unknown): boolean {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) return false;
   const e = entry as Record<string, unknown>;
   if (Object.keys(e).some((k) => k !== "type" && k !== "command" && k !== "args")) return false;

@@ -107,6 +107,8 @@ async function dispatch(
       return (await import("./commands/index-build.js")).runWatch(flags);
     case "session-start":
       return (await import("./commands/session-start.js")).runSessionStart();
+    case "uninstall":
+      return (await import("./commands/uninstall.js")).runUninstall(flags);
     case "session-resume":
       return (await import("./commands/session-resume.js")).runSessionResume();
     case "reindex-file":

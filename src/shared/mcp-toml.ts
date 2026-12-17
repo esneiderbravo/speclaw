@@ -157,3 +157,22 @@ export function upsertTomlServer(text: string, server: TomlServer): string {
   out.splice(s.header + 1, 0, ...add);
   return out.join(eol);
 }
+
+/**
+ * Remove speclaw's own `[mcp_servers.speclaw]` table (its header through its
+ * last key line); every other line stays. Never call it on a `custom` state.
+ *
+ * @param text - The file's content.
+ * @returns The content without the table (unchanged when there is none).
+ */
+export function removeTomlServer(text: string): string {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  const s = scan(lines);
+  if (s.header < 0) return text;
+  const out = [...lines.slice(0, s.header), ...lines.slice(s.keysEnd)];
+  // Drop the blank line the table left behind (one before or after it).
+  const at = s.header;
+  if (out[at]?.trim() === "" && (at === 0 || out[at - 1]?.trim() === "")) out.splice(at, 1);
+  return out.join(eol);
+}
